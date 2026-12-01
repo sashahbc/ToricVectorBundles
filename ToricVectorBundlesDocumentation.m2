@@ -942,8 +942,8 @@ doc ///
     Inputs
         E : ToricVectorBundle
         F : ToricVectorBundle
-        certified => false : Boolean
-            optional argument for a significantly slower but certifiably correct answer
+        certified => Boolean
+            optional argument for a significantly slower but certifiably correct answer, default false
     Outputs
         b : Boolean
             whether @TT "E"@ and @TT "F"@ are isomorphic
@@ -966,8 +966,8 @@ doc ///
         then @TT "areIsomorphic(E,F)"@ will return @TT "false"@. Likewise, if the bundles are only
         defined over @TT "ZZ"@, the function will check for an isomorphism of the filtrations over
         @TT "ZZ"@.
-        It is possible that the method returns @TT false@ even if the bundles are indeed isomorphic.
-        In this case, the user may decide to input the optional argument @TT certified => true@ for
+        It is possible that the method returns @TT "false"@ even if the bundles are indeed isomorphic.
+        In this case, the user may decide to input the optional argument @TT "certified => true"@ for
         a certified result. However, this comes at the cost of a significant slowdown, since the
         computation requires a check depending on all permutations of the ground set.
     SeeAlso

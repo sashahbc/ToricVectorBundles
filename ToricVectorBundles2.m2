@@ -135,6 +135,7 @@ protect cocycleCondition
 protect regularityCondition
 protect eigenspaceDecompositions
 protect ambRank
+protect certified
 
 ---------------------------------------------------------------------------
 -- MAIN TYPE
@@ -406,8 +407,8 @@ symmetricPower (ZZ, ToricVectorBundle) := (l, TVB) -> (
     )
 
 ToricVectorBundle == ToricVectorBundle := (T1,T2) -> areIsomorphic(T1,T2)
-areIsomorphic = method(Options => true)
-areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => {certified => false} >> opts -> (T1,T2) -> (    
+areIsomorphic = method(Options => {certified => false})
+areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => opts -> (T1,T2) -> (    
     -- First, check that the bundles have same rank, base variety, and filtration jumps.
     jumps := rsort unique flatten filtrationJumps T1;
     jumps' := rsort unique flatten filtrationJumps T2;

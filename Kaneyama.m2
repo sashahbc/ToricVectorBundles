@@ -632,130 +632,128 @@ cotangentBundleKaneyama Fan := F -> (
 --     	    	      	   	        dimensions of these summands, and 'FktoFk+1' is a hashTable with the components of the 'k'th 
 --     	    	      	   	        boundary operator
 cechComplex (ZZ,ToricVectorBundleKaneyama,Matrix) := (k,tvb,u) -> ( 
-     -- Checking for input errors
-     if numRows u != tvb#"dimension of the variety" or numColumns u != 1 then error("Expected a matrix with 1 column and ", toString tvb#"dimension of the variety", " rows.");
-     if ring u =!= ZZ then error("The degree has to be an integer vector.");
-     if k < 0 or tvb#"dimension of the variety"+1 < k then error("k has to be between 0 and the variety dimension for the k-th cohomology.");
-     -- For a given space F1 at chain k in the filtration together with the degree vector 'u' and the information of the bundle this auxiliary 
-     -- function computes the boundary operator to the next chain (k+1) which is F1toF2, the dimensions of the summands of 'F1' in 'F1columns' 
-     -- and the next chain 'F2'
-     makeNewDiffAndTarget := (M1,rk,l,tCT,bCT,dT) -> (
-	  -- Recursive function that finds a path over codim 1 cones from one topdim cone ('i') to another ('j')
-     	  -- using the steps in 'pl'
-     	  findpath := (i,j,pl) -> (
-	       -- Recursive function finds a path from the actual cone 'i' to the Cone 'j' using the steps in 'pl'
-	       -- where 'cl' is the  sequence of steps taken so far from the original 'i' and 'minpath' is the 
-	       -- shortest path found so far
-	       findrecursive := (i,j,pl,cl,minpath) -> (
-	       	    -- If the last step from 'i' to 'j' is part of 'pl' then add '(i,j)' to 'cl'
-	       	    if member((i,j),pl) or member((j,i),pl) then (
-		    	 cl = append(cl,(i,j));
-		    	 -- Check if the new found path is shorter than shortest so far
-		    	 if #cl < #minpath or minpath == {} then minpath = cl)
-	       	    -- otherwise find a path with the remaining steps in 'pl'
-	       	    else (
-		    	 L1 := {};
-		    	 L2 := {};
-		    	 -- Sort the remaining possible steps into those containing 'i'in 'L1' and those who not in 'L2'
-		    	 for e in pl do if member(i,e) then L1 = append(L1,e) else L2 = append(L2,e);
-		    	 -- Call findrecursive for each step in 'L1', with new starting cone the other index in the pair and new 
-		    	 -- remaining pairs list 'L2' and add the step to 'cl'
-		    	 for e in L1 do ( 
-			      if e#0 == i then minpath = findrecursive(e#1,j,L2,append(cl,e),minpath)
-			      else minpath = findrecursive(e#0,j,L2,append(cl,(e#1,e#0)),minpath)));
-	       	    minpath);
-	       -- Start with an empty sequence of steps, no minimal path yet and all possible stepsd
-	       cl := {};
-	       minpath := {};
-	       findrecursive(i,j,pl,cl,minpath));
-	  M2 := {};
-	  for p in pairs M1 do (
-	       L := select(toList(0..rk-1), i -> not member(i,p#1#0));
-	       for i from last(p#0)+1 to l-1 do (
-		    cl := append(p#0,i);
-		    C := intersection(posHull p#1#1, posHull tCT#i);
-		    degs := dT#(tCT#(cl#0));
-		    M2 = append(M2,cl => (sort unique join(p#1#0,select(L, i -> contains(dualCone C,u- degs_{i}))),(rays C, linealitySpace C)))));
-	  M2 = hashTable M2;
-	  -- Constructing the zero map over QQ
-     	  d1 := map(QQ^0,QQ^0,0);
-     	  -- Constructing the matrix of the sequence for the cohomology
-	  scan(pairs M1, (a,b) -> (
-		    b = b#0;
-		    -- 'A' will be a column of the matrix d1 of the sequence
-		    A := map(QQ^0,QQ^(#b),0);
-		    -- One intersection in M1 is selected, by going through the intersections in M2 we get the first "column" of block matrices in A 
-		    -- by looking at the images in all intersections in M2
-		    scan(pairs M2, (c,d) -> (
-			      -- Only if the intersection is made by intersecting with one more cone, the resulting matrix has to be computed, 
-			      -- because otherwise it is automatically zero
-			      if isSubset(a,c) then (
-				   -- get the signum by looking at the position the new cone is inserted
-				   signum := (-1)^(#c - position(c, e -> not member(e,a)) - 1);
-				   i := a#0;
-				   j := c#0;
-				   -- if i == j then no base change between the two representations has to be made, so the submatrix of the 
-				   -- identity inserting the positions of the degrees 'b' into the degrees 'd' is added in this column
-				   if i == j then A = A || (signum * (map(QQ^rk,QQ^rk,1))_b)
-				   -- Otherwise we have to find the transition matrix from cone 'i' to Cone 'j'
-				   else (
-					-- find the transition matrix
-					mpath := findpath(i,j,keys bCT);
-					-- If the path has one element then we take the 'b'-'d' part of that matrix, otherwise the multiplication 
-					-- of the matrices corresponding to the steps in the path and add the path as a new step with corresponding matrix
-					if #mpath == 1 then (
-					     if i < j then A = A || (signum * (bCT#(i,j))_b)
-					     else A = A || (signum * (inverse (bCT#(j,i)))_b))
-					else (
-					     A1 := map(QQ^rk,QQ^rk,1);
-					     for p in mpath do (
-						  if p#0 < p#1 then A1 = bCT#p * A1
-						  else A1 = (inverse bCT#(p#1,p#0))*A1);
-					     if i < j then bCT = hashTable join(apply(pairs bCT, ps -> ps#0 => ps#1), {(i,j) => A1})
-					     else bCT = hashTable join(apply(pairs bCT, ps -> ps#0 => ps#1), {(j,i) => inverse A1});
-					     A = A || (signum * A1_b))))
-			      else (
-				   A = A || map(QQ^rk,QQ^(#b),0))));
-		    -- Adding the new column to d1
-		    if d1 == map(QQ^0,QQ^0,0) then d1 = A
-		    else d1 = d1 | A));
-	  (d1,M2));
-     if not tvb.cache.?cech then tvb.cache.cech = new MutableHashTable;
-     rk := tvb#"rank of the vector bundle";
-     l := tvb#"number of affine charts";
-     tCT := customConeSort keys tvb#"topConeTable";
-     bCT := tvb#"baseChangeTable";
-     dT := tvb#"degreeTable";
-     if not tvb.cache.cech#?(k,u) then (
-     	  if k == 0 then (
-	       M20 := hashTable apply(subsets(l,k+1), cl -> (
-		    	 C := intersection apply(cl, i -> posHull tCT#i);
-		    	 degs := dT#(tCT#(cl#0));
-		    	 L := select(toList(0..rk-1), i -> contains(dualCone C,u - degs_{i}));
-		    	 cl => (L,(rays C, linealitySpace C))));
-	       (d20,M30) := makeNewDiffAndTarget(M20,rk,l,tCT,bCT,dT);
-	       tvb.cache.cech#(k,u) = (M20,d20);
-	       tvb.cache.cech#(k+1,u) = M30)
-	  else (
-	       M1 := if not tvb.cache.cech#?(k-1,u) then (
-	       	    hashTable apply(subsets(l,k), cl -> (
-		    	      C := intersection apply(cl, i -> posHull tCT#i);
-		    	      degs := dT#(tCT#(cl#0));
-		    	      L := select(toList(0..rk-1), i -> contains(dualCone C,u - degs_{i}));
-		    	      cl => (L,(rays C, linealitySpace C))))) else tvb.cache.cech#(k-1,u);
-	       (d1,M2) := makeNewDiffAndTarget(M1,rk,l,tCT,bCT,dT);
-	       (d2,M3) := makeNewDiffAndTarget(M2,rk,l,tCT,bCT,dT);
-	       tvb.cache.cech#(k-1,u) = (M1,d1);
-	       tvb.cache.cech#(k,u) = (M2,d2);
-	       tvb.cache.cech#(k+1,u) = M3))
-     else if not instance(tvb.cache.cech#(k,u),Sequence) then (
-	  M21 := tvb.cache.cech#(k,u);
-	  (d21,M31) := makeNewDiffAndTarget(M21,rk,l,tCT,bCT,dT);
-	  tvb.cache.cech#(k,u) = (M21,d21);
-	  tvb.cache.cech#(k+1,u) = M31);
-     tvb.cache.cech#(k,u))
+    -- Checking for input errors
+    if numRows u != tvb#"dimension of the variety" or numColumns u != 1 then error("Expected a matrix with 1 column and ", toString tvb#"dimension of the variety", " rows.");
+    if ring u =!= ZZ then error("The degree has to be an integer vector.");
+    if k < 0 or tvb#"dimension of the variety"+1 < k then error("k has to be between 0 and the variety dimension for the k-th cohomology.");
+    -- For a given space F1 at chain k in the filtration together with the degree vector 'u' and the information of the bundle this auxiliary 
+    -- function computes the boundary operator to the next chain (k+1) which is F1toF2, the dimensions of the summands of 'F1' in 'F1columns' 
+    -- and the next chain 'F2'
+    makeNewDiffAndTarget := (M1,rk,l,tCT,bCT,dT) -> (
+        -- Recursive function that finds a path over codim 1 cones from one topdim cone ('i') to another ('j')
+        -- using the steps in 'pl'
+        findpath := (i,j,pl) -> (
+            -- Recursive function finds a path from the actual cone 'i' to the Cone 'j' using the steps in 'pl'
+            -- where 'cl' is the  sequence of steps taken so far from the original 'i' and 'minpath' is the 
+            -- shortest path found so far
+            findrecursive := (i,j,pl,cl,minpath) -> (
+                -- If the last step from 'i' to 'j' is part of 'pl' then add '(i,j)' to 'cl'
+                if member((i,j),pl) or member((j,i),pl) then (
+                    cl = append(cl,(i,j));
+                    -- Check if the new found path is shorter than shortest so far
+                    if #cl < #minpath or minpath == {} then minpath = cl)
+                -- otherwise find a path with the remaining steps in 'pl'
+                else (
+                    L1 := {};
+                    L2 := {};
+                    -- Sort the remaining possible steps into those containing 'i'in 'L1' and those who not in 'L2'
+                    for e in pl do if member(i,e) then L1 = append(L1,e) else L2 = append(L2,e);
+                    -- Call findrecursive for each step in 'L1', with new starting cone the other index in the pair and new 
+                    -- remaining pairs list 'L2' and add the step to 'cl'
+                    for e in L1 do ( 
+                        if e#0 == i then minpath = findrecursive(e#1,j,L2,append(cl,e),minpath)
+                        else minpath = findrecursive(e#0,j,L2,append(cl,(e#1,e#0)),minpath)));
+                minpath);
+            -- Start with an empty sequence of steps, no minimal path yet and all possible stepsd
+            cl := {};
+            minpath := {};
+            findrecursive(i,j,pl,cl,minpath));
+        M2 := {};
+        for p in pairs M1 do (
+            L := select(toList(0..rk-1), i -> not member(i,p#1#0));
+            for i from last(p#0)+1 to l-1 do (
+                cl := append(p#0,i);
+                C := intersection(posHull p#1#1, posHull tCT#i);
+                degs := dT#(tCT#(cl#0));
+                M2 = append(M2,cl => (sort unique join(p#1#0,select(L, i -> contains(dualCone C,u- degs_{i}))),(rays C, linealitySpace C)))));
+        M2 = hashTable M2;
+        -- Constructing the zero map over QQ
+        d1 := map(QQ^0,QQ^0,0);
+        -- Constructing the matrix of the sequence for the cohomology
+        scan(pairs M1, (a,b) -> (
+                b = b#0;
+                -- 'A' will be a column of the matrix d1 of the sequence
+                A := map(QQ^0,QQ^(#b),0);
+                -- One intersection in M1 is selected, by going through the intersections in M2 we get the first "column" of block matrices in A 
+                -- by looking at the images in all intersections in M2
+                scan(pairs M2, (c,d) -> (
+                        -- Only if the intersection is made by intersecting with one more cone, the resulting matrix has to be computed, 
+                        -- because otherwise it is automatically zero
+                        if isSubset(a,c) then (
+                            -- get the signum by looking at the position the new cone is inserted
+                            signum := (-1)^(#c - position(c, e -> not member(e,a)) - 1);
+                            i := a#0;
+                            j := c#0;
+                            -- if i == j then no base change between the two representations has to be made, so the submatrix of the 
+                            -- identity inserting the positions of the degrees 'b' into the degrees 'd' is added in this column
+                            if i == j then A = A || (signum * (map(QQ^rk,QQ^rk,1))_b)
+                            -- Otherwise we have to find the transition matrix from cone 'i' to Cone 'j'
+                            else (
+                                -- find the transition matrix
+                                mpath := findpath(i,j,keys bCT);
+                                -- If the path has one element then we take the 'b'-'d' part of that matrix, otherwise the multiplication 
+                                -- of the matrices corresponding to the steps in the path and add the path as a new step with corresponding matrix
+                                if #mpath == 1 then (
+                                    if i < j then A = A || (signum * (bCT#(i,j))_b)
+                                    else A = A || (signum * (inverse (bCT#(j,i)))_b))
+                                else (
+                                    A1 := map(QQ^rk,QQ^rk,1);
+                                    for p in mpath do (
+                                        if p#0 < p#1 then A1 = bCT#p * A1
+                                        else A1 = (inverse bCT#(p#1,p#0))*A1);
+                                    if i < j then bCT = hashTable join(apply(pairs bCT, ps -> ps#0 => ps#1), {(i,j) => A1})
+                                    else bCT = hashTable join(apply(pairs bCT, ps -> ps#0 => ps#1), {(j,i) => inverse A1});
+                                    A = A || (signum * A1_b))))
+                        else (
+                            A = A || map(QQ^rk,QQ^(#b),0))));
+                -- Adding the new column to d1
+                if d1 == map(QQ^0,QQ^0,0) then d1 = A
+                else d1 = d1 | A));
+        (d1,M2));
+    if not tvb.cache.?cech then tvb.cache.cech = new MutableHashTable;
+    rk := tvb#"rank of the vector bundle";
+    l := tvb#"number of affine charts";
+    tCT := customConeSort keys tvb#"topConeTable";
+    bCT := tvb#"baseChangeTable";
+    dT := tvb#"degreeTable";
+    if not tvb.cache.cech#?(k,u) then (
+        if k == 0 then (
+            M20 := hashTable apply(subsets(l,k+1), cl -> (
+                    C := intersection apply(cl, i -> posHull tCT#i);
+                    degs := dT#(tCT#(cl#0));
+                    L := select(toList(0..rk-1), i -> contains(dualCone C,u - degs_{i}));
+                    cl => (L,(rays C, linealitySpace C))));
+            (d20,M30) := makeNewDiffAndTarget(M20,rk,l,tCT,bCT,dT);
+            tvb.cache.cech#(k,u) = (M20,d20);
+            tvb.cache.cech#(k+1,u) = M30)
+        else (
+            M1 := if not tvb.cache.cech#?(k-1,u) then (
+                hashTable apply(subsets(l,k), cl -> (
+                        C := intersection apply(cl, i -> posHull tCT#i);
+                        degs := dT#(tCT#(cl#0));
+                        L := select(toList(0..rk-1), i -> contains(dualCone C,u - degs_{i}));
+                        cl => (L,(rays C, linealitySpace C))))) else tvb.cache.cech#(k-1,u);
+            (d1,M2) := makeNewDiffAndTarget(M1,rk,l,tCT,bCT,dT);
+            (d2,M3) := makeNewDiffAndTarget(M2,rk,l,tCT,bCT,dT);
+            tvb.cache.cech#(k-1,u) = (M1,d1);
+            tvb.cache.cech#(k,u) = (M2,d2);
+            tvb.cache.cech#(k+1,u) = M3))
+    else if not instance(tvb.cache.cech#(k,u),Sequence) then (
+        M21 := tvb.cache.cech#(k,u);
+        (d21,M31) := makeNewDiffAndTarget(M21,rk,l,tCT,bCT,dT);
+        tvb.cache.cech#(k,u) = (M21,d21);
+        tvb.cache.cech#(k+1,u) = M31);
+    tvb.cache.cech#(k,u)
+    )
 
-
-
-         ))
 

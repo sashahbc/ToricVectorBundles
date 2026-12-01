@@ -593,9 +593,7 @@ doc ///
         (hh,ZZ,ToricVectorBundle)
         (hh,ZZ,ToricVectorBundleKaneyama)
 ///
---If i try to include it here as a separate node, I get the following error:
---error: type mismatch: Matrix not among types {ToricVectorBundleKaneyama} in documentation for eulerChi(Matrix,ToricVectorBundleKaneyama)
--*
+
 doc ///
     Key
         (eulerChi,Matrix,ToricVectorBundleKaneyama)
@@ -604,8 +602,8 @@ doc ///
     Usage
         i = eulerChi(u,E)
     Inputs
-        E:ToricVectorBundleKaneyama
-        u: Matrix
+        u : Matrix
+        E : ToricVectorBundleKaneyama
             with just one column over @TO ZZ@ representing a degree vector
     Outputs
         i:ZZ
@@ -632,7 +630,6 @@ doc ///
         (hh,ZZ,ToricVectorBundle)
         (hh,ZZ,ToricVectorBundleKaneyama)
 ///
-*-
 
 doc ///
     Key

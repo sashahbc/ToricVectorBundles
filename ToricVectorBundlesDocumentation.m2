@@ -1864,10 +1864,6 @@ doc ///
     Caveat 
         The stratum $(0,\infinity)$ is omitted. 
     SeeAlso
-        --(variety, WeilDecoration)
-        --(rank, WeilDecoration)
-        --(strata, WeilDecoration)
-        weilDecorationDivisors
         weilToKlyachko
 ///
 
@@ -1904,56 +1900,8 @@ doc ///
 ///
 
 <<<<<<< HEAD
-*-
--*
+
 =======
-
-doc ///
-    Key
-        variety
-        (variety, WeilDecoration)
-    Headline
-        The variety underlying a Weil decoration
-    Usage
-        X = variety(WD)
-    Inputs
-        WD : WeilDecoration
-    Outputs
-        X:NormalToricVariety
-    Description
-        Text
-            Given a @TO "WeilDecoration" @ @TT "WD"@, it extracts its underlying @TO "NormalToricVarieties:NormalToricVariety"@@TT "X"@.
-        Example
-            Y = toricProjectiveSpace 3;
-            E = tangentBundle Y;
-            WD = weilDecoration E;
-            X = variety WD
-    SeeAlso
-        weilDecoration
-///
-
-doc ///
-    Key
-        (rank, WeilDecoration)
-    Headline
-        The rank of the toric vector bundle associated to a Weil decoration
-    Usage
-        r = rank(WD)
-    Inputs
-        WD : WeilDecoration
-    Outputs
-        r : ZZ
-    Description
-        Text
-            Given a @TO "WeilDecoration" @@TT "WD"@, it outputs the rank of the associated @TO "ToricVectorBundle" @@TT "E"@.
-        Example
-            X = toricProjectiveSpace 3;
-            E = tangentBundle X;
-            WD = weilDecoration E;
-            r = rank WD
-    SeeAlso
-        weilDecoration
-///
 
 
 --------------------------------------------------------

@@ -208,7 +208,7 @@ prune ToricVectorBundle := ToricVectorBundle => o -> E -> E.cache.minimalPresent
         {transpose (transpose M * pr), J}
         );
     prunedE := toricVectorBundle(variety E, newfM, newfJ);
-    prunedE.cache.pruningMap = map(prunedE, E, pr);
+    prunedE.cache.pruningMap = map(E, prunedE, pr);
     prunedE
     )
 
@@ -2110,7 +2110,9 @@ E4 = symmetricPower ( 2, T3)
 assert( E2 == E4 )
 TT = T** T
 TT3 = T3**T3
-assert( areIsomorphic( TT, TT3, certified => true) )
+-- slow, but true
+--assert( areIsomorphic( TT, TT3, certified => true) )
+assert(TT == prune TT3)
 TT2 = T++ T
 TT32 = T3++T3
 assert( areIsomorphic( TT2, TT32) )

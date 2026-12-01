@@ -75,9 +75,9 @@ doc ///
 
 ///
 
-------------------------------
--- Constructors and modifiers
-------------------------------
+---------------
+-- Constructors
+---------------
 doc ///
     Key
         toricVectorBundleKaneyama
@@ -167,6 +167,10 @@ doc ///
         (details, ToricVectorBundle)
 ///
 
+------------------------------------------
+ -- GETTER FUNCTIONS KANEYAMA
+ ------------------------------------------
+ 
 doc ///
     Key
         (rank,ToricVectorBundleKaneyama)
@@ -265,6 +269,10 @@ doc ///
         variety
         (fan,ToricVectorBundle)
 ///
+
+--------------------------------------------
+-- CONSTRUCT AND MODIFY KANEYAMA
+--------------------------------------------
 
 doc ///
     Key
@@ -449,6 +457,10 @@ doc ///
         (isWellDefined,ToricVectorBundleMap)
 ///
 
+----------------------------------------------------------------------------
+-- OPERATIONS ON TORIC VECTOR BUNDLES KANEYAMA
+----------------------------------------------------------------------------
+
 doc ///
     Key
         (symbol ++, ToricVectorBundleKaneyama, ToricVectorBundleKaneyama)
@@ -622,10 +634,285 @@ doc ///
 ///
 *-
 
+doc ///
+    Key
+        (cohomology,ZZ,ToricVectorBundleKaneyama,Matrix)
+    Headline
+        the i-th cohomology of a toric vector bundle given in Kaneyama's description in a given degree
+    Usage
+        c = HH_i^E u
+    Inputs
+        i:ZZ
+        E:ToricVectorBundleKaneyama
+        u:Matrix
+            over @TO ZZ@ with just one column, giving a weight in the lattice
+    Outputs
+        c:Module
+    Description
+        Text
+            Computes the $i$-th cohomology group of the toric vector bundle $E$ of degree $u$ where
+            $u$ must be a one-column matrix giving a point in the lattice of the fan over which $E$
+            is defined and $i$ must be between $0$ and the dimension of the underlying toric
+            variety.
+        Example
+            E = tangentBundleKaneyama(hirzebruchFan 3)
+            HH^0 (E,matrix{{1},{0}})
+    SeeAlso
+        (ring,ToricVectorBundleKaneyama)
+        deltaE
+        (cohomology,ZZ,ToricVectorBundleKaneyama)
+        (cohomology,ZZ,ToricVectorBundleKaneyama,List)
+        (hh,ZZ,ToricVectorBundleKaneyama)
+        eulerChi
+///
 
+doc ///
+    Key
+        (cohomology,ZZ,ToricVectorBundleKaneyama,List)
+    Headline
+        the i-th cohomology of a toric vector bundle given in Kaneyama's description for a given list of degrees
+    Usage
+        c = HH_i^E L
+    Inputs
+        i:ZZ
+        E:ToricVectorBundleKaneyama
+        L:List
+            containing weights of the form, one column matrix over @TO ZZ@
+    Outputs
+        c:List
+    Description
+        Text
+            Computes the $i$-th cohomology of the toric vector bundle $E$ for a given list of
+            degrees. For this $i$ must be between $0$ and the rank of the vector bundle. The entries
+            of the list @TT "L"@ must be one column matrices each defining a point in the lattice of
+            the fan over which $E$ is defined
+        Example
+            E = tangentBundleKaneyama(hirzebruchFan 3)
+            HH_0^E {matrix{{1},{0}},matrix{{-1},{0}}}
+    SeeAlso
+        (ring,ToricVectorBundleKaneyama)
+        deltaE
+        (cohomology,ZZ,ToricVectorBundleKaneyama)
+        (cohomology,ZZ,ToricVectorBundleKaneyama,Matrix)
+        (hh,ZZ,ToricVectorBundleKaneyama)
+        eulerChi
+///
 
--- TODO Unify with Klyachko
+doc ///
+    Key
+        (cohomology,ZZ,ToricVectorBundleKaneyama)
+    Headline
+        the i-th cohomology group of a toric vector bundle given in Kaneyama's description
+    Usage
+        c = HH^i E
+    Inputs
+        i:ZZ
+        T:ToricVectorBundleKaneyama
+    Outputs
+        c:Module
+    Description
+        Text
+            Computes the $i$-th cohomology group of the toric vector bundle $E$. The output is the
+            $i$-th cohomology group as a multigraded module. For this, it computes the set of all
+            degrees that can give non-zero cohomology (see @TO deltaE@). This set is finite if the
+            underlying toric variety is complete. If the toric variety is not complete then an error
+            is returned. The computation is done by the usual Cech cohomology complex, again separately for every degree
+            $u \in{} M$.
+        Text
+            If the option @TT "Degree => 1"@ is used then it displays the number of degrees for
+            which it computes the cohomology. $i$ must be between $0$ and the dimension of the
+            underlying toric variety.
+        Example
+            E = tangentBundleKaneyama(hirzebruchFan 3)
+            HH^0 E
+            HH^0 (E,Degree => 1)
+    SeeAlso
+        (ring,ToricVectorBundleKaneyama)
+        deltaE
+        (cohomology,ZZ,ToricVectorBundleKaneyama,Matrix)
+        (cohomology,ZZ,ToricVectorBundleKaneyama,List)
+        (hh,ZZ,ToricVectorBundleKaneyama)
+        eulerChi
+        (cohomology,ZZ,ToricVectorBundle)
+///
 
+doc ///
+    Key
+        (hh,ZZ,ToricVectorBundleKaneyama)
+    Headline
+        the rank of the i-th cohomology group of a toric vector bundle given in Kaneyama's description
+    Usage
+        d = hh^i E
+    Inputs
+        i:ZZ
+        E:ToricVectorBundleKaneyama
+            and an optional @TT "u"@, @ofClass Matrix@ over @TO ZZ@, giving a point in the lattice
+            of the fan
+    Outputs
+        d:ZZ
+    Description
+        Text
+            @TT "hh^i"@ computes the rank of the $i$-th cohomology group. If no further argument is
+            given then it returns the rank of the complete cohomology group. For this it computes
+            the set of all degrees that can give non-zero cohomology (see @TO deltaE@). This set is
+            finite if the underlying toric variety is complete. If the toric variety is not
+            complete, then an error is returned.
+        Example
+            E = tangentBundleKaneyama(hirzebruchFan 2)
+            hh^0 E
+    SeeAlso
+        (cohomology,ZZ,ToricVectorBundleKaneyama)
+        (cohomology,ZZ,ToricVectorBundleKaneyama,Matrix)
+        (cohomology,ZZ,ToricVectorBundleKaneyama,List)
+        deltaE
+///
+
+doc ///
+    Key
+        (deltaE,ToricVectorBundleKaneyama)
+    Headline
+        the polytope of possible degrees that give non zero cohomology when the vector bundle input is given in Kaneyama's description
+    Usage
+        P = deltaE(E)
+    Inputs
+        E : ToricVectorBundleKaneyama
+    Outputs
+        P : Polyhedron
+    Description
+        Text
+            For a toric vector bundle over a complete toric variety there is a finite set of degrees $u$
+            such that the degree $u$ part of the cohomology of the vector bundle is non-zero. This function
+            computes a polytope $\Delta_E$, such that these degrees are contained in this polytope. If the
+            underlying toric variety is not complete, then an error is returned.
+        Example
+            E = toricVectorBundleKaneyama(2,pp1ProductFan 2)
+            P = deltaE E
+            vertices P
+            E1 = tangentBundleKaneyama(pp1ProductFan 2)
+            P1 = deltaE E1
+            vertices P1
+    SeeAlso
+        (deltaE,ToricVectorBundle)
+///
+
+doc ///
+    Key
+        (symmetricPower, ZZ, ToricVectorBundleKaneyama)
+    Headline
+        symmetric power of a toric vector bundle given in Kaneyama's description
+    Usage
+        symmetricPower(l, E)
+    Inputs
+        l : ZZ
+        E : ToricVectorBundleKaneyama
+            a nonnegative integer
+    Outputs
+        : ToricVectorBundleKaneyama
+            the l-th symmetric power of E
+    Description
+        Text
+          Computes the @TT "l"@-th symmetric power of the toric vector
+          bundle @TT "E"@ given in Kaneyama's description. The resulting bundle is also a @TO ToricVectorBundleKaneyama@.
+        Example
+          E = tangentBundleKaneyama hirzebruchFan 3
+          details E
+          Ee = symmetricPower(2,E)
+          details Ee
+    SeeAlso
+        (exteriorPower, ZZ, ToricVectorBundle)
+        (exteriorPower, ZZ, ToricVectorBundleKaneyama)
+        ToricVectorBundleKaneyama
+///
+
+doc ///
+    Key
+        (symbol ==,ToricVectorBundleKaneyama,ToricVectorBundleKaneyama)
+    Headline
+        TODO
+    Usage
+        E1 == E2
+    Inputs
+        E1:ToricVectorBundleKaneyama
+        E2:ToricVectorBundleKaneyama
+    Outputs
+        E:Boolean
+            whether the two toric vector bundles are isomorphic
+    Description
+        Text
+            TODO
+        Example
+            E1 = toricVectorBundleKaneyama(2,hirzebruchFan 3)
+            E2 = tangentBundleKaneyama(hirzebruchFan 3)
+            E1 == E2
+    SeeAlso
+        areIsomorphic
+        (isomorphism,ToricVectorBundle,ToricVectorBundle)
+///
+
+doc ///
+    Key
+        (tensor, ToricVectorBundleKaneyama, ToricVectorBundleKaneyama)
+        (symbol **, ToricVectorBundleKaneyama, ToricVectorBundleKaneyama)
+    Headline
+        tensor product of toric vector bundles given in Kaneyama's description
+    Usage
+        EF = tensor(E, F)
+        EF = E ** F
+    Inputs
+        E : ToricVectorBundleKaneyama
+        F : ToricVectorBundleKaneyama
+    Outputs
+        EF: ToricVectorBundleKaneyama
+            the tensor product of E and F
+    Description
+        Text
+          Computes the tensor product of the toric vector bundles
+          @TT "E"@ and @TT "F"@,  given in Kaneyama's description, which must be defined over the same
+          toric variety. The resulting bundle will be in Kaneyama's
+          description.
+        Example
+            E1 = toricVectorBundleKaneyama(2,hirzebruchFan 3)
+            E2 = tangentBundleKaneyama hirzebruchFan 3
+            E = E1 ** E2
+            details E
+    SeeAlso
+        (symbol **, ToricVectorBundleMap, ToricVectorBundleMap)
+        (exteriorPower, ZZ, ToricVectorBundleKaneyama)
+        (symmetricPower, ZZ, ToricVectorBundleKaneyama)
+        ToricVectorBundleKaneyama
+///
+-*
+doc ///
+    Key
+        (twist,ToricVectorBundleKaneyama,List)
+    Headline
+        twists a toric vector bundle with a line bundle, both in Kaneyama's description
+    Usage
+        E1 = twist(E,L)
+        E1 = twist(E,D)
+    Inputs
+        E:ToricVectorBundleKaneyama
+        L:List
+    Outputs
+        E1:ToricVectorBundleKaneyama
+    Description
+        Text
+            @TT "twist"@ takes a toric vector bundle $E$ in Kaneyama's description and a list of
+            integers @TT "L"@. The list must contain one entry for each ray of the underlying fan.
+            Then it computes the twist of the vector bundle by the line bundle given by these
+            integers, that is, it computes the @TO (tensor, ToricVectorBundleKaneyama, ToricVectorBundleKaneyama)@
+            of the @TO lineBundleKaneyama@ associated to the list @TT "L"@.
+        Example
+            E = tangentBundleKaneyama(hirzebruchFan 2) 
+            details E
+            L = {1,-2,3,-4}
+            E1 = twist(E,L)
+            details E1
+    SeeAlso
+        lineBundleKaneyama
+        details
+///
+*-
 doc ///
     Key
          lineBundleKaneyama
@@ -657,8 +944,6 @@ doc ///
     SeeAlso
         lineBundle
 ///
-
--- TODO Unify with Klyachko
 
 doc ///
     Key
@@ -704,28 +989,5 @@ doc ///
             details E
 ///
 
--- TODO Unify with Klyachko
--- Do we need this as a separate doc node, or can it be combined with the Klyachko one?
-doc ///
-    Key
-        (deltaE,ToricVectorBundleKaneyama)
-    Headline
-        the polytope of possible degrees that give non zero cohomology when the vector bundle input is given in Kaneyama's description
-    Usage
-        P = deltaE(E)
-    Inputs
-        E : ToricVectorBundleKaneyama
-    Outputs
-        P : Polyhedron
-    Description
-        Text
-            For a toric vector bundle over a complete toric variety there is a finite set of degrees $u$
-            such that the degree $u$ part of the cohomology of the vector bundle is non-zero. This function
-            computes a polytope $\Delta_E$, such that these degrees are contained in this polytope. If the
-            underlying toric variety is not complete, then an error is returned.
-        Example
-            TODO
-    SeeAlso
-        (deltaE,ToricVectorBundle)
-///
+
 

@@ -9,7 +9,7 @@
 -- separate paragraphs. Markup is written as @...@, e.g. @TO foo@ or @TT "bar"@, and
 -- TeX is written inline as $...$ (no escaping of backslashes is needed).
 
--- beginDocumentation()
+beginDocumentation()
 
 -*
 doc ///
@@ -63,7 +63,7 @@ doc ///
       The following example computes the positivity for the tangent sheaf of
       $\mathbb P^2$:
     Example
-      E = tangentBundle projectiveSpaceFan 2
+      E = tangentBundle toricProjectiveSpace 2
       isNef E
       isAmple E
       isVeryAmple E
@@ -148,7 +148,7 @@ doc ///
     Text
       @TT "groundSet"@ computes the ground set (i.e. building blocks) of this matroid.
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace 2
       groundSet E
     Text
       With the ground set, one can compute the parliament of polytopes using
@@ -185,7 +185,7 @@ doc ///
       Given a toric vector bundle in Klyachko's description, @TT "parliament"@
       computes its parliament of polytopes as introduced in [RJS, Section 3].
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace 2
       p = parliament E
       applyValues(p, vertices)
     Example
@@ -317,7 +317,7 @@ doc ///
 
       @TT "toricChernCharacter"@ calls internally the method @TO compatibleBases@.
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace2
       toricChernCharacter E
   Caveat
     This method works for a toric reflexive sheaf which is locally Weil (see
@@ -500,7 +500,7 @@ doc ///
       @TT "graphToricChernCharacter"@ calls internally the method
       @TO toricChernCharacter@.
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace 2)
       c = toricChernCharacter E
       g = graphToricChernCharacter E
   SeeAlso
@@ -549,7 +549,7 @@ doc ///
       @TO toricChernCharacter@; whereas @TT "isGloballyGenerated"@ and
       @TT "isVeryAmple"@ are simple checks on the output of @TT "separatesJets"@.
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace 2
       separatesJets E
       isGloballyGenerated E
       isVeryAmple E
@@ -612,7 +612,7 @@ doc ///
       whereas @TT "isNef"@ and @TT "isAmple"@ are simple checks on the output of
       @TT "restrictToInvCurves"@.
     Example
-      E = tangentBundle(projectiveSpaceFan 2)
+      E = tangentBundle toricProjectiveSpace 2
       restrictToInvCurves E
       isNef E
       isAmple E
@@ -652,7 +652,7 @@ doc ///
       method ensures that the filtration steps are stored in an ascending way and
       therefore, that the methods of this package can be used safely.
     Example
-      T = tangentBundle projectiveSpaceFan 2
+      T = tangentBundle toricProjectiveSpace 2
       E = T ** (dual T)
       details E
       toricChernCharacter E

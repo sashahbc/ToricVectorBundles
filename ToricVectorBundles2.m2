@@ -1080,11 +1080,6 @@ fineGr = (X,A,n) -> (
     map(R^tdegs,R^sdegs,sub(A, R) )
     )
 
-
-
-
-
-
 moduleToKlyachko = method(Options => {Strategy => "image"})
 -- A: presentation of the module we are sheafifying that is fine-graded
 -- TODO: deal with 0 matrix
@@ -2795,8 +2790,6 @@ satisfiesCompatibility := E -> (
     if any(decomps, d -> d == {}) then false else (E.cache.eigenspaceDecompositions = decomps; true)
     )
 
-
--- todo not quite working.
 cokernel (ToricVectorBundleMap) := f ->(
     if not isWellDefined f then error("The map is not well defined");
     E := target f;
@@ -2840,7 +2833,6 @@ cokernel ToricVectorBundleMap := f ->(
     ipr := map(source pr, target pr, inverse pr);
     L:= apply(Xrays,  p ->
         apply(steps, i ->(
-                -- TO DO: fix this
                 amb := module (ring E2) ^ (rank E2);
                 f1 := image map(amb, , sub(M * filteredPiece(E1,p,i),RX));
                 f2 := image map(amb, , sub(filteredPiece(E2,p,i),RX));

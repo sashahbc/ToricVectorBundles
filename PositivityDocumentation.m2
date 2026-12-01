@@ -1,454 +1,675 @@
----------------------------------------------------------------------------
--- DOCUMENTATION
----------------------------------------------------------------------------
+-- -*- coding: utf-8 -*-
 
-beginDocumentation()
+-- Documentation of the package PositivityToricBundles, written in the SimpleDoc format
+-- (see https://macaulay2.com/doc/Macaulay2/share/doc/Macaulay2/SimpleDoc/html/index.html).
+--
+-- Every documentation node is introduced by "doc ///...///". Sections (Key, Headline,
+-- Usage, ...) are keywords at the same indentation, their content is indented further.
+-- Prose lines within a "Text" section are joined into one paragraph; blank lines
+-- separate paragraphs. Markup is written as @...@, e.g. @TO foo@ or @TT "bar"@, and
+-- TeX is written inline as $...$ (no escaping of backslashes is needed).
+
+-- beginDocumentation()
 
 -*
 doc ///
-    Key
-        PositivityToricBundles
-    Headline
-        check positivity of toric vector bundles
-    Description
-        Text
-            Given a toric vector bundle, i.e. an equivariant vector bundle on a smooth complete toric variety,
-            we provide several methods to check the positivity of this bundle, more precisely,
-            one can test whether the bundle is nef, (very) ample or globally generated.
-        Text
-           Additionally, one  can compute the toric Chern character of a toric vector bundle as introduced by Sam Payne.
-        Text
-            To check nefness and ampleness, we use a result of Milena Hering, Mircea Mustaţă and Sam Payne,
-            namely, that it is sufficient to check this for the restriction of the bundle to the torus invariant curves.
-        Text
-            For global generation and very ampleness, we use results of Sandra Di Rocco, Kelly Jabbusch and Gregory Smith,
-            who describe these properties in terms of the so-called parliament of polytopes of a toric vector bundle.
-            From the parliament of polytopes one can extract the information up to which order jets are separated by the vector bundle. 
-            Globally generated or very ample toric vector bundles are those that separate 0-jets or 1-jets, respectively.
-        Text
-            For the mathematical background see
+  Key
+    PositivityToricBundles
+    Verbosity
+  Headline
+    checks positivity of toric vector bundles
+  Description
+    Text
+      Given a toric vector bundle, i.e. an equivariant vector bundle on a smooth
+      complete toric variety, this package can check the positivity of this bundle.
+      @TT "PositivityToricBundles"@ can check whether a toric vector bundle is
+    Text
+      Tree
+       - nef, i.e. whether the line bundle $\mathcal{O}(1)$ on $\mathbb{P}(\mathcal E)$ is nef;
+       - (very) ample, i.e. whether the line bundle $\mathcal{O}(1)$ on $\mathbb{P}(\mathcal E)$ is (very) ample;
+       - globally generated.
+    Text
+      Additionally, @TT "PositivityToricBundles"@ can compute the toric Chern character
+      of a toric vector bundle as introduced by Sam Payne.
+
+      For the computational purposes, @TT "PositivityToricBundles"@ uses the description
+      of a toric vector bundles by filtrations developed by Alexander Klyachko, and
+      relies on its implementation via the @TO ToricVectorBundles@ package by René
+      Birkner, Nathan Ilten and Lars Petersen.
+
+      To check nefness and ampleness, @TT "PositivityToricBundles"@ uses a result of
+      Milena Hering, Mircea Mustaţă and Sam Payne, namely, that it is sufficient to
+      check this for the restriction of the bundle to the torus invariant curves. The
+      central method for this is @TO restrictToInvCurves@; the methods @TT "isNef"@ and
+      @TT "isAmple"@ are based on it.
+
+      For global generation and very ampleness, @TT "PositivityToricBundles"@ uses
+      results of Sandra Di Rocco, Kelly Jabbusch and Gregory Smith, who describe these
+      properties in terms of the so-called parliament of polytopes of a toric vector
+      bundle. From the parliament of polytopes one can extract the information up to
+      which order jets are separated by the vector bundle. Globally generated or very
+      ample toric vector bundles are those that separate 0-jets or 1-jets, respectively.
+      Here, the central method is @TO separatesJets@; built on it are
+      @TT "isGloballyGenerated"@ and @TT "isVeryAmple"@.
+
+      For the mathematical background see
+    Text
+      Tree
+       - [K] Alexander Klyachko, @EM "Equivariant bundles over toral varieties"@, Izv. Akad. Nauk SSSR Ser. Mat., 53, 1989.
+       - [P] Sam Payne, @EM "Moduli of toric vector bundles"@, Compos. Math, 144, 2008.
+       - [HMP] Milena Hering, Mircea Mustaţă, Sam Payne, @EM "Positivity properties of toric vector bundles"@, Ann. Inst. Fourier (Grenoble), 60, 2010.
+       - [RJS] Sandra Di Rocco, Kelly Jabbusch, Gregory Smith, @EM "Toric vector bundles and parliaments of polytopes"@, Trans. AMS, 370, 2018.
+    Text
+      The following example computes the positivity for the tangent sheaf of
+      $\mathbb P^2$:
+    Example
+      E = tangentBundle projectiveSpaceFan 2
+      isNef E
+      isAmple E
+      isVeryAmple E
+      isGloballyGenerated E
+      separatesJets E
+    Text
+      The toric Chern character can be computed:
+    Example
+      toricChernCharacter E
+    Text
+      which associates to each maximal cone (its rays put into matrices) the
+      corresponding components.
+
+      The restrictions of the bundle to the torus invariant curves can be computed:
+    Example
+      restrictToInvCurves E
+    Text
+      Here, in all three cases, the restriction splits into
+      $\mathcal{O}_{\mathbb P^1}(2) \oplus \mathcal{O}_{\mathbb P^1}(1)$.
+
+      Most methods of @TT "PositivityToricBundles"@ support the option
+      @TT "Verbosity"@. So by adding @TT "Verbosity => n"@ with n a positive integer to
+      the arguments of a method, hopefully useful insight about the course of the
+      calculation is provided.
+  Caveat
+    The description of a toric variety and a toric vector bundle by filtrations
+    involves the choice of signs. @TT "PositivityToricBundles"@ follows the same choice
+    of signs as @TT "ToricVectorBundles"@, which are that the fan associated to a
+    polytope will be generated by inner normals, and that the filtrations for describing
+    a toric vector bundle are increasing and that the filtration steps are stored in
+    that way, see @TO "wellformedBundleFiltrations"@.
+
+    Unfortunately, the above cited articles use decreasing filtrations and, moreover,
+    [HMP], [P] and [RJS] use outer normals.
+
+    Contrary to what the name suggests, @TO ToricVectorBundle@ may very well encode a
+    toric reflexive sheaf, which is not necessarily locally free, that is, not
+    necessarily a vector bundle. Some methods work also for toric reflexive sheaves, but
+    this is not guaranteed.
+
+    Another warning concerns the toric variety: the methods of
+    @TT "PositivityToricBundles"@ implicitly assume that the variety is complete (to
+    apply the results of [HMP] and [P]) and in addition smooth (for [RJS]). For
+    non-complete or singular toric varieties, methods might break or results might
+    become meaningless.
+  SeeAlso
+    "Polyhedra::Polyhedra"
+    "ToricVectorBundles::ToricVectorBundles"
+  Contributors
+    The author of the package wants to thank Brett Nasserden and Alexandre Zotine for
+    reporting bugs.
+///
+*-
+
+doc ///
+  Key
+    groundSet
+    (groundSet, ToricVectorBundle)
+  Headline
+    computes the ground set of a matroid associated to a toric vector bundle
+  Usage
+    g = groundSet E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    g : List
+      containing elements of ground set as one column matrices
+  Consequences
+    Item
+      The result of @TT "groundSet"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#groundSet"@. It will be used by other methods.
+  Description
+    Text
+      Given a toric vector bundle $\mathcal E$ in Klyachko's description on a toric
+      variety $X = TV(\Sigma)$, it is encoded by increasing filtrations
+      $E^{\rho}(j)$ for each ray $\rho \in \Sigma(1)$. To these filtrations we can
+      associated the set $L(\mathcal E)$ of intersections
+      $\cap_{\rho} E^{\rho} (j_{\rho})$, where $(j_{\rho})_\rho$ runs over all tuples
+      in $\mathbb Z^{\Sigma(1)}$. This set $L(\mathcal E)$ is ordered by inclusion and
+      there is a unique matroid $M(\mathcal E)$ associated to it, see
+      [RJS, Proposition 3.1].
+    Text
+      @TT "groundSet"@ computes the ground set (i.e. building blocks) of this matroid.
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      groundSet E
+    Text
+      With the ground set, one can compute the parliament of polytopes using
+      @TO parliament@ or compute the set of compatible bases using
+      @TO compatibleBases@.
+  Caveat
+    This method works for any toric reflexive sheaf on any toric variety.
+  SeeAlso
+    "ToricVectorBundle"
+    parliament
+    compatibleBases
 ///
 
-  UL {
-   {"[K] Alexander Klyachko, ", EM "Equivariant bundles over toral varieties", ", Izv. Akad. Nauk SSSR Ser. Mat., 53, 1989."},
-   {"[P] Sam Payne, ", EM "Moduli of toric vector bundles", ", Compos. Math, 144, 2008."},
-   {"[HMP] Milena Hering, Mircea Mustaţă, Sam Payne, ", EM "Positivity properties of toric vector bundles", ", Ann. Inst. Fourier (Grenoble), 60, 2010"},
-   {"[RJS] Sandra Di Rocco, Kelly Jabbusch, Gregory Smith, ", EM "Toric vector bundles and parliaments of polytopes", ", Trans. AMS, 370, 2018."},
-  },
-
-  "The following example computes the positivity for the tangent sheaf of ", TEX ///$\mathbb P^2$///, ":",
-  EXAMPLE {
-   "E = tangentBundle projectiveSpaceFan 2",
-   "isNef E",
-   "isAmple E",
-   "isVeryAmple E",
-   "isGloballyGenerated E",
-   "separatesJets E"
-  },
-  PARA{},
-  "The toric Chern character can be computed:",
-  EXAMPLE {
-   "toricChernCharacter E"
-  },
-  "which associates to each maximal cone (its rays put into matrices) the corresponding components.",
-  PARA{},
-  "The restrictions of the bundle to the torus invariant curves can be computed:", 
-  EXAMPLE {
-   "restrictToInvCurves E"
-  },
-  "Here, in all three cases, the restriction splits into ", TEX ///$\mathcal{O}_{\mathbb P^1}(2) \oplus \mathcal{O}_{\mathbb P^1}(1)$///, ".",
-  
-  PARA{},
-  "Most methods of ", TT "PositivityToricBundles", " support the option ", TT "Verbosity", ". ",
-  "So by adding ", TT "Verbosity => n", " with n a positive integer to the arguments of a method, hopefully useful insight about the course of the calculation is provided.",
- 
-  Caveat => {
-  "The description of a toric variety and a toric vector bundle by filtrations involves the choice of signs. ", TT "PositivityToricBundles", " follows the same choice of signs as ", TT "ToricVectorBundles", ", which are",
-  UL {
-   {"the fan associated to a polytope will be generated by inner normals,"},
-   {"the filtrations for describing a toric vector bundle are increasing and that the filtration steps are stored in that way, see ", TO "wellformedBundleFiltrations", "."},
-  },
-  "Unfortunately, the above cited articles use decreasing filtrations and, moreover, [HMP], [P] and [RJS] use outer normals.",
-  PARA{},
-  "Contrary to what the name suggests, ", TO ToricVectorBundle, " may very well encode a toric reflexive sheaf, which is not necessarily locally free, that is, not necessarily a vector bundle. Some methods work also for toric reflexive sheaves, but this is not guaranteed.",
-  PARA{},
-  "Another warning concerns the toric variety: the methods of ", TT "PositivityToricBundles", " implicitly assume that the variety is complete (to apply the results of [HMP] and [P]) and in addition smooth (for [RJS]). For non-complete or singular toric varieties, methods might break or results might become meaningless."},
-
-  SeeAlso => {"Polyhedra::Polyhedra", "ToricVectorBundles::ToricVectorBundles"},
-  Contributors => {"The author of the package wants to thank Nathan Ilten, Brett Nasserden, Greg Smith, and Sasha Zotine for reporting bugs."}
-  }
-
-
-document {
-  Key => {groundSet, (groundSet, ToricVectorBundle)},
-  Headline => "computes the ground set of a matroid associated to a toric vector bundle",
-  Usage => "g = groundSet E",
-  Inputs => {
-    "E" => ToricVectorBundle },
-  Outputs => {
-    "g" => List => {"containing elements of ground set as one column matrices"} },
-  Consequences => { {"The result of ", TT "groundSet", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#groundSet", ". It will be used by other methods."}
-   },
-
-  TEX///
-  Given a toric vector bundle $\mathcal E$ in Klyachko's description on a toric variety $X = TV(\Sigma)$, 
-  it is encoded by increasing filtrations $E^{\rho}(j)$  for each ray $\rho \in \Sigma(1)$.
-  To these filtrations we can associated the set $L(\mathcal E)$ of intersections $\cap_{\rho} E^{\rho} (j_{\rho})$, where $(j_{\rho})_\rho$ runs over all tuples in $\mathbb Z^{\Sigma(1)}$.
-  This set $L(\mathcal E)$ is ordered by inclusion and there is a unique matroid $M(\mathcal E)$ associated to it, see [RJS, Proposition 3.1].
-  ///,
-  TT "groundSet", " computes the ground set (i.e. building blocks) of this matroid.",
-  
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "groundSet E"
-  },
-  
-  "With the ground set, one can compute the parliament of polytopes using ", TO parliament, " or compute the set of compatible bases using ", TO compatibleBases, ".",
-
-  Caveat => {"This method works for any toric reflexive sheaf on any toric variety."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", parliament, compatibleBases}
-  }
-
-document {
-  Key => {parliament, (parliament, ToricVectorBundle) },
-  Headline => "computes the parliament of polytopes to a toric vector bundle",
-  Usage => "p = parliament E",
-  Inputs => {
-   "E" => ToricVectorBundle,
-   "g" => List  => {"containing elements of ground set as one column matrices"} },
-  Outputs => {
-   "p" => HashTable => {"whose keys are elements of the ground set and the value of a key is a ", TO Polyhedron } },
-  Consequences => { {"The result of ", TT "parliament", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#parliament", ". It will be used by other methods."}
-   },
-  
-  "Given a toric vector bundle in Klyachko's description, ", 
-  TT "parliament", " computes its parliament of polytopes as introduced in [RJS, Section 3].",
-
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "p = parliament E",
-   "applyValues(p, vertices)"
-  },
-
-  EXAMPLE {
-   "P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};",
-   "D = {1,0,0};",
-   "L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));",
-   "details L",
-   "apply(values parliament L, vertices)",
-  },
-
-
-  "If the toric variety is two-dimensional, then the result can be visualised using ", TO drawParliament2Dtikz, ". ",
-  TT "parliament", " calls internally the method ", TO groundSet, ".",
-
-  Caveat => {"This method works for any toric reflexive sheaf on any toric variety."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", groundSet, drawParliament2Dtikz}
-  }
-
-
-document {
-  Key => {drawParliament2Dtikz, (drawParliament2Dtikz,ToricVectorBundle,String), DrawCohomology, DrawChernCharacter},
-  Headline => "visualises the parliament of polytopes for a vector bundle on a toric surface using TikZ",
-  Usage => "drawParliament2Dtikz(E,file)",
-  Inputs => {
-   "E" => ToricVectorBundle,
-   "file" => String => {"containing name of file, where picture will be written"} },
-  Consequences => {
-   {"The file with name ", TT "file", " will contain a TikZ picture, ready to be included into a TeX file."} },
-
-  "Given a toric vector bundle in Klyachko's description on a toric surface, ",
-  TT "drawParliament2Dtikz", " writes to a file a TikZ picture visualising the ", TO parliament, ". ",
-  "Additionally, the picture may contain also information about the cohomology of the vector bundle as computed by ", TO cohomology, " from the ", TO ToricVectorBundle, " package and the toric Chern character as computed by ", TO toricChernCharacter, " and ", TO graphToricChernCharacter, ".",
-  PARA{},
-  "Extending the example from ", TO parliament, " by the command ", 
-  PRE ///i5 : drawParliament2Dtikz(E,p,"picture.tikz")///,
-  "produces the file ", TT "picture.tikz", ". ",
-  "Embedded into a TeX file, this finally leads to a nice picture of the parliament.",
-  PARA{},
-  "By setting the options ", TT "DrawChernCharacter", " and ", TT "DrawCohomology", " to ", TT "true", " or ", TT "false", ", one can decide whether the picture also includes information about the cohomology or toric Chern character, respectively. By default, both are set to ", TT "true", ".",
-
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", parliament}
-  }
-
-document {
-  Key => { compatibleBases, (compatibleBases, ToricVectorBundle) },
-  Headline => "computes compatible bases for a toric vector bundle",
-  Usage => "b = compatibleBases E",
-  Inputs => {
-   "E" => ToricVectorBundle },
-  Outputs => {
-   "b" => HashTable => {"whose keys are maximal cones and the value of a key is a ", TO matrix} },
-  Consequences => { {"The result of ", TT "compatibleBases", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#compatibleBases", ". It will be used by other methods."}
-   },
-
-  "Given a toric vector bundle in Klyachko's description, ", TT "compatibleBases", " computes for each maximal cone of the underlying toric variety a compatible basis of the filtrations, see [RJS, Section 3] for details.",
-  BR{},
-  TT "compatibleBases", " calls internally the method ", TO groundSet, ".",
-  PARA{},
-  "The compatible bases serve as input for the computation of the toric Chern character by ", TO toricChernCharacter, ".",
-
-  Caveat => {"This method works for any toric reflexive sheaf (see ", TO isLocallyWeil, " for an example where the sheaf is not locally free) on a toric variety, whose fan is covered by cones of maximal dimension."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", groundSet, toricChernCharacter}
-  }
-
-
-document {
-  Key => { toricChernCharacter, (toricChernCharacter, ToricVectorBundle)},
-  Headline => "computes the toric Chern character of a toric vector bundle",
-  Usage => "c = toricChernCharacter E",
-  Inputs => { 
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "c" => HashTable => {"whose keys are maximal cones and the value of a key is a list of one column matrices"} },
-  Consequences => { {"The result of ", TT "toricChernCharacter", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#toricChernCharacter", ". ", BR{},
-                     "As a side product, this method checks whether the sheaf given is locally free", " this will be stored as a ", TO cacheValue, " in ", TT "E.cache#isLF", ". This value is returned by the method ", TO "isLocallyFree", ". ", BR{},
-                     "Additionally,  ", TT "toricChernCharacter", " determines the Cartier index, which will be stored as a ", TO cacheValue, " in ", TT "E.cache#cartierInd", ". This value is returned by the method ", TO "cartierInd", "." }},
-
-  "Given a toric vector bundle in Klyachko's description, ", TT "toricChernCharacter", " computes its toric Chern character as introduced in [P]. ",
-  BR{},
-  TT "toricChernCharacter", " calls internally the method ", TO compatibleBases, ".",
-
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "toricChernCharacter E"
-  },
-
-  Caveat => {"This method works for a toric reflexive sheaf which is locally Weil (see ", TO isLocallyFree, " for an example if the sheaf is locally Weil but not locally free) on a toric variety, whose fan is covered by simplicial cones of maximal dimension."},
-
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", compatibleBases, graphToricChernCharacter, isLocallyFree, cartierInd}
-  }
-
-document {
-  Key => { isLocallyWeil, (isLocallyWeil, ToricVectorBundle) },
-  Headline => "checks whether a toric reflexive sheaf is locally Weil",
-  Usage => "isLW = isLocallyWeil E",
-  Inputs => {
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "isLW" => Boolean => {"true if the reflexive sheaf is locally Weil, false otherwise"} },
-  Consequences => { {"The result of ", TT "isLocallyWeil", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#isLW", "."} },
-
-  "Contrary to what the name suggests, ", TO ToricVectorBundle, " may well encode a toric reflexive sheaf that is not locally Weil (as soon as the toric variety has dimension at least three). ", TT "isLocallyWeil", " permits to check whether a toric reflexive sheaf is locally Weil, that is, locally a direct sum of reflexive sheaves of rank one. If the toric variety is smooth, this is equivalent to being locally free, that is, a vector bundle.",
-  BR{},
-  TT "isLocallyWeil", " calls internally the method ", TO compatibleBases, ", if all the bases have as many elements as the rank of the sheaf, then it is locally Weil.",
-
-  EXAMPLE {
-   "A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};",
-   "filtMat = apply( { {{1,0,0},{0,1,0},{0,0,1}}, {{0,1,0},{1,0,0},{0,0,1}}, {{1,1,0},{1,0,0},{0,0,1}} }, matrix);",
-   "filtStep = apply( { {{0,1,1}}, {{0,1,1}}, {{0,1,1}} }, matrix);",
-   "E = toricVectorBundle (3,A3,filtMat,filtStep);",
-   "details E",
-   "isLocallyWeil E",
-   "compatibleBases E"
-  },
-
-  Caveat => {"This method works for any toric reflexive sheaf on a toric variety, whose fan is covered by cones of maximal dimension."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", compatibleBases, isLocallyFree }
-}
-
-document {
-  Key => { isLocallyFree, (isLocallyFree, ToricVectorBundle) },
-  Headline => "checks whether a toric reflexive sheaf is locally free",
-  Usage => "isLF = isLocallyFree E",
-  Inputs => {
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "isLF" => Boolean => {"true if the reflexive sheaf is locally free, false otherwise"} },
-  Consequences => { {"The result of ", TT "isLocallyFree", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#isLF", "."} },
-
-  "Contrary to what the name suggests, ", TO ToricVectorBundle, " may well encode a toric reflexive sheaf that is not locally free. ", TT "isLocallyFree", " permits to check whether a toric reflexive sheaf is locally free, that is, locally a direct sum of invertible sheaves, that is, a vector bundle.",
-  BR{},
-  TT "isLocallyFree", " calls internally the methods ", TO isLocallyWeil, " and ", TO toricChernCharacter, ".",
-
-  EXAMPLE {
-   "A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};",
-   "filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{1,0}} }, matrix);",
-   "filtStep = apply( { {{0,1}}, {{0,1}}, {{0,1}} }, matrix);",
-   "E = toricVectorBundle (2,A3,filtMat,filtStep);",
-   "details E",
-   "isLocallyFree E",
-  },
-
-  EXAMPLE {
-   "P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};",
-   "D = {1,0,0};",
-   "L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));",
-   "details L",
-   "isLocallyWeil L",
-   "toricChernCharacter L",
-   "isLocallyFree L"
-  },
-
-  Caveat => {"This method works for any toric reflexive sheaf on a toric variety, whose fan is covered by cones of maximal dimension."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", toricChernCharacter, isLocallyWeil }
-}
-
-
-document {
-  Key => { cartierInd, (cartierInd, ToricVectorBundle) },
-  Headline => "computes the Cartier index",
-  Usage => "i = cartierInd E",
-  Inputs => {
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "i" => ZZ => {"Cartier index of E"} },
-  Consequences => { {"The result of ", TT "cartierInd", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#cartierInd", "."} },
-
-  "Contrary to what the name suggests, ", TO ToricVectorBundle, " may well encode a toric reflexive sheaf that is not locally free. ", TT "cartierInd", " computes the Cartier index, that is, the smallest non-negative integer i such that the pullback of the bundle under the i-th toric Frobenius becomes locally free. In case of the reflexive sheaf of a Weil divisor D, this is the smallest i such that iD is Cartier. This method works well only on simplicial toric varieties.",
-  BR{},
-  TT "cartierInd", " calls internally the method ", TO toricChernCharacter, ".",
-
-  EXAMPLE {
-   "P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};",
-   "D = {1,0,0};",
-   "L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));",
-   "details L",
-   "cI = cartierInd L",
-   "isLocallyFree L",
-   "L2 = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( cI*D, i-> matrix{{-i}}));",
-   "isLocallyFree L2"
-  },
-
-  Caveat => {"This method works for a toric reflexive sheaf, which is locally Weil (see ", TO isLocallyWeil, "),  on a toric variety, whose fan is covered by cones of maximal dimension."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", toricChernCharacter }
-}
-
-
-document {
-  Key => { graphToricChernCharacter, (graphToricChernCharacter, ToricVectorBundle)},
-  Headline => "computes the lines connected the components of the toric Chern character of a toric vector bundle",
-  Usage => "g = graphToricChernCharacter E",
-  Inputs => { 
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "g" => HashTable => {"whose keys are curve cones and the value of a key is a pair of the connected components"} },
-  Consequences => { {"The result of ", TT "graphToricChernCharacter", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#graphToricChernCharacter", ". It will be used by other methods."}
-   },
-
-  "Given a toric vector bundle in Klyachko's description, ", TT "graphToricChernCharacter", " connects the component of its toric Chern character. ",
-  BR{},
-  TT "graphToricChernCharacter", " calls internally the method ", TO toricChernCharacter, ".",
-
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "c = toricChernCharacter E",
-   "g = graphToricChernCharacter E"
-  },
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", groundSet, compatibleBases, toricChernCharacter}
-  }
-
-document {
-  Key => {separatesJets, isGloballyGenerated, isVeryAmple, (separatesJets, ToricVectorBundle), (isGloballyGenerated, ToricVectorBundle), (isVeryAmple, ToricVectorBundle) },
-  Headline => "computes up to which order a toric vector bundle separates jets",
-  Usage => "l = separateJets E \nb = isGloballyGenerated E \nb = isVeryAmple E",
-  Inputs => { 
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "l" => ZZ,
-   "b" => Boolean },
-  Consequences => { {"The result of ", TT "separatesJets", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#separatesJets", ". It will be used by other methods."}
-   },
-
-  "Given a toric vector bundle in Klyachko's description, ", TT "separatesJets", " determines up to which order the vector bundle separates jets. ",
-  "Note that a toric vector bundle is globally generated or very ample, if it separates 0-jets or 1-jets, respectively, see [RJS, Theorem 1.2, 6.2 and 6.5]. ",
-  "Hence, the methods ", TT "isGloballyGenerated", " and ", TT "isVeryAmple", " only ask whether ", TT "separatesJets", " returns a non-negative or positive integer, respectively. ",
-  BR{},
-  "If the vector bundle is not even globally generated, then ", TT "separatesJets", " returns the value ", TT "-infinity", ". ",
-  BR{},
-  TT "separatesJets", " calls internally the methods  ",  TO parliament, " and ", TO toricChernCharacter, "; ",
-  "whereas ", TT  "isGloballyGenerated", " and ", TT "isVeryAmple", " are simple checks on the output of ", TT "separatesJets", ".",
-
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "separatesJets E",
-   "isGloballyGenerated E",
-   "isVeryAmple E"
-  },
-
-  "In this example, the vector bundle ", TEX ///$\mathcal E$///, " separates 1-jets, hence is very ample.",
-  Caveat => {"These methods work for toric vector bundles on a complete simplicial toric variety.",
-             BR{},
-             "[RJS, Theorem 6.2, condition (iv)] is not checked, which might give a wrong result in special cases (too many polytopes of the parliament share common vertices). If this happens, the method ", TT "separatesJets", " will print a warning. In these cases, also the results of ", TT "isGloballyGenerated", " and ", TT "isVeryAmple", " might be wrong."},
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", parliament, compatibleBases, toricChernCharacter}
-  }
-
-document {
-  Key => { restrictToInvCurves, isNef, isAmple, (restrictToInvCurves, ToricVectorBundle), (isNef, ToricVectorBundle), (isAmple, ToricVectorBundle) },
-  Headline => "computes the restrictions of a toric vector bundle to the torus invariant curves",
-  Usage => "l = restrictToInvCurves E \nb = isNef E \nb = isAmple E",
-  Inputs => { 
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "l" => HashTable,
-   "b" => Boolean },
-  Consequences => { {"The result of ", TT "restrictToInvCurves", " will be stored as a ", TO cacheValue, " in ", TT "E.cache#restrictionsToInvCurves", ". It will be used by other methods."}
-   },
-
-  "Given a toric vector bundle in Klyachko's description, ", TT "restrictToInvCurves", " computes its restrictions to the torus invariant curves, which are isomorphic to a direct sum of line bundles ", TEX ///$\mathbb P^1$///, ". ",
-  "Recall that on ", TEX ///$\mathbb P^1$///, " any vector bundle splits into ", TEX ///$\oplus_i O_{\mathbb P^1}(a_i)$///, ". Therefore ", TT "restrictToInvCurves", " returns a hash table with keys the invariant curves and as values lists with the integers ", TEX ///$a_i$///, ". ",
-  BR{},
-  "By [HMP, Theorem 2.1], if all these integers", TEX ///$a_i$///, " are non-negative or positive, the original toric vector bundle is nef or ample. ",
-  "Hence, the methods ", TT "isNef", " and ", TT "isAmple", " check exactly that.",
-  BR{},
-  TT "restrictToInvCurves", " calls internally the method ", TO toricChernCharacter, "; ",
-  "whereas ", TT  "isNef", " and ", TT "isAmple", " are simple checks on the output of ", TT "restrictToInvCurves", ".",
-
-
-  EXAMPLE {
-   "E = tangentBundle(projectiveSpaceFan 2)",
-   "restrictToInvCurves E",
-   "isNef E",
-   "isAmple E"
-  },
-  "In this example we see that the vector bundle is ample, as all integers are positive.",
-  Caveat => {"These methods work for toric vector bundles on a complete simplicial toric variety."},
-
-
-  SeeAlso => {"ToricVectorBundles::ToricVectorBundle", parliament, compatibleBases, toricChernCharacter}
-  }
-
-
-
-document {
-  Key => { wellformedBundleFiltrations, (wellformedBundleFiltrations, ToricVectorBundle) },
-  Headline => "produces the same toric vector bundle, but where the filtration steps are stored in matrices with ascending entries.",
-  Usage => "F = wellformedBundleFiltrations E",
-  Inputs => { 
-   "E"  => ToricVectorBundle },
-  Outputs => {
-   "F" => ToricVectorBundle },
-
-  "A toric vector bundle in Klyachko's description as used in ", TO "ToricVectorBundles", " is given by ascending filtrations. Unfortunately, the filtration steps are not always stored in an ascending way by certain methods, like ", TO "ToricVectorBundles::dual(ToricVectorBundle)", " or ", TO "ToricVectorBundles::tensor(ToricVectorBundle,ToricVectorBundle)", " (and maybe others). This may cause problems in some methods of ", TT "PositivityToricBundles", ", for example in ", TO "toricChernCharacter", ". This method ensures that the filtration steps are stored in an ascending way and therefore, that the methods of this package can be used safely.",
-
-  EXAMPLE {
-    "T = tangentBundle projectiveSpaceFan 2",
-    "E = T ** (dual T)",
-    "details E",
-    "toricChernCharacter E"
-  },
-  "Note that the filtration steps of E are neither ascending nor descending. The method ", TO "toricChernCharacter", " produces nonsense here: ", TEX ///$\mathcal{O}_{\mathbb P^2}$///, " is a direct summand of E, so 0 has to appear in the toric Chern character.",
-
-  EXAMPLE {
-    "F = wellformedBundleFiltrations E",
-    "details F",
-    "toricChernCharacter F"
-  },
-  "By passing to ascending filtration steps, the result becomes correct.",
-
-  Caveat => {"This method works for any toric reflexive sheaf."},
-
-  SeeAlso => {"ToricVectorBundles::dual(ToricVectorBundle)", "ToricVectorBundles::tensor(ToricVectorBundle,ToricVectorBundle)"}
-  }
-
-*-
+doc ///
+  Key
+    parliament
+    (parliament, ToricVectorBundle)
+  Headline
+    computes the parliament of polytopes to a toric vector bundle
+  Usage
+    p = parliament E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    p : HashTable
+      whose keys are elements of the ground set and the value of a key is a
+      @TO Polyhedron@
+  Consequences
+    Item
+      The result of @TT "parliament"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#parliament"@. It will be used by other methods.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description, @TT "parliament"@
+      computes its parliament of polytopes as introduced in [RJS, Section 3].
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      p = parliament E
+      applyValues(p, vertices)
+    Example
+      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
+      D = {1,0,0};
+      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
+      details L
+      apply(values parliament L, vertices)
+    Text
+      If the toric variety is two-dimensional, then the result can be visualised
+      using @TO drawParliament2Dtikz@. @TT "parliament"@ calls internally the method
+      @TO groundSet@.
+  Caveat
+    This method works for any toric reflexive sheaf on any toric variety.
+  SeeAlso
+    "ToricVectorBundle"
+    groundSet
+    drawParliament2Dtikz
+///
+
+doc ///
+  Key
+    drawParliament2Dtikz
+    (drawParliament2Dtikz, ToricVectorBundle, String)
+    DrawCohomology
+    DrawChernCharacter
+  Headline
+    visualises the parliament of polytopes for a vector bundle on a toric surface using TikZ
+  Usage
+    drawParliament2Dtikz(E,file)
+  Inputs
+    E : ToricVectorBundle
+    file : String
+      containing name of file, where picture will be written
+  Consequences
+    Item
+      The file with name @TT "file"@ will contain a TikZ picture, ready to be included
+      into a TeX file.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description on a toric surface,
+      @TT "drawParliament2Dtikz"@ writes to a file a TikZ picture visualising the
+      @TO parliament@. Additionally, the picture may contain also information about the
+      cohomology of the vector bundle as computed by @TO cohomology@ from the
+      @TO ToricVectorBundle@ package and the toric Chern character as computed by
+      @TO toricChernCharacter@ and @TO graphToricChernCharacter@.
+    Text
+      Extending the example from @TO parliament@ by the command
+    Pre
+      i5 : drawParliament2Dtikz(E,p,"picture.tikz")
+    Text
+      produces the file @TT "picture.tikz"@. Embedded into a TeX file, this finally
+      leads to a nice picture of the parliament.
+
+      By setting the options @TT "DrawChernCharacter"@ and @TT "DrawCohomology"@ to
+      @TT "true"@ or @TT "false"@, one can decide whether the picture also includes
+      information about the cohomology or toric Chern character, respectively. By
+      default, both are set to @TT "true"@.
+  SeeAlso
+    "ToricVectorBundle"
+    parliament
+///
+
+doc ///
+  Key
+    compatibleBases
+    (compatibleBases, ToricVectorBundle)
+  Headline
+    computes compatible bases for a toric vector bundle
+  Usage
+    b = compatibleBases E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    b : HashTable
+      whose keys are maximal cones and the value of a key is a @TO matrix@
+  Consequences
+    Item
+      The result of @TT "compatibleBases"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#compatibleBases"@. It will be used by other methods.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description, @TT "compatibleBases"@
+      computes for each maximal cone of the underlying toric variety a compatible basis
+      of the filtrations, see [RJS, Section 3] for details.
+
+      @TT "compatibleBases"@ calls internally the method @TO groundSet@.
+
+      The compatible bases serve as input for the computation of the toric Chern
+      character by @TO toricChernCharacter@.
+  Caveat
+    This method works for any toric reflexive sheaf (see @TO isLocallyWeil@ for an
+    example where the sheaf is not locally free) on a toric variety, whose fan is
+    covered by cones of maximal dimension.
+  SeeAlso
+    "ToricVectorBundle"
+    groundSet
+    toricChernCharacter
+///
+
+doc ///
+  Key
+    toricChernCharacter
+    (toricChernCharacter, ToricVectorBundle)
+  Headline
+    computes the toric Chern character of a toric vector bundle
+  Usage
+    c = toricChernCharacter E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    c : HashTable
+      whose keys are maximal cones and the value of a key is a list of one column
+      matrices
+  Consequences
+    Item
+      The result of @TT "toricChernCharacter"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#toricChernCharacter"@. @BR{}@
+      As a side product, this method checks whether the sheaf given is locally free
+      this will be stored as a @TO cacheValue@ in @TT "E.cache#isLF"@. This value is
+      returned by the method @TO "isLocallyFree"@. @BR{}@
+      Additionally, @TT "toricChernCharacter"@ determines the Cartier index, which will
+      be stored as a @TO cacheValue@ in @TT "E.cache#cartierInd"@. This value is
+      returned by the method @TO "cartierInd"@.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description, @TT "toricChernCharacter"@
+      computes its toric Chern character as introduced in [P].
+
+      @TT "toricChernCharacter"@ calls internally the method @TO compatibleBases@.
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      toricChernCharacter E
+  Caveat
+    This method works for a toric reflexive sheaf which is locally Weil (see
+    @TO isLocallyFree@ for an example if the sheaf is locally Weil but not locally
+    free) on a toric variety, whose fan is covered by simplicial cones of maximal
+    dimension.
+  SeeAlso
+    "ToricVectorBundle"
+    compatibleBases
+    graphToricChernCharacter
+    isLocallyFree
+    cartierInd
+///
+
+doc ///
+  Key
+    isLocallyWeil
+    (isLocallyWeil, ToricVectorBundle)
+  Headline
+    checks whether a toric reflexive sheaf is locally Weil
+  Usage
+    isLW = isLocallyWeil E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    isLW : Boolean
+      true if the reflexive sheaf is locally Weil, false otherwise
+  Consequences
+    Item
+      The result of @TT "isLocallyWeil"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#isLW"@.
+  Description
+    Text
+      Contrary to what the name suggests, @TO ToricVectorBundle@ may well encode a toric
+      reflexive sheaf that is not locally Weil (as soon as the toric variety has
+      dimension at least three). @TT "isLocallyWeil"@ permits to check whether a toric
+      reflexive sheaf is locally Weil, that is, locally a direct sum of reflexive sheaves
+      of rank one. If the toric variety is smooth, this is equivalent to being locally
+      free, that is, a vector bundle.
+
+      @TT "isLocallyWeil"@ calls internally the method @TO compatibleBases@, if all the
+      bases have as many elements as the rank of the sheaf, then it is locally Weil.
+    Example
+      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
+      filtMat = apply( { {{1,0,0},{0,1,0},{0,0,1}}, {{0,1,0},{1,0,0},{0,0,1}}, {{1,1,0},{1,0,0},{0,0,1}} }, matrix);
+      filtStep = apply( { {{0,1,1}}, {{0,1,1}}, {{0,1,1}} }, matrix);
+      E = toricVectorBundle (3,A3,filtMat,filtStep);
+      details E
+      isLocallyWeil E
+      compatibleBases E
+  Caveat
+    This method works for any toric reflexive sheaf on a toric variety, whose fan is
+    covered by cones of maximal dimension.
+  SeeAlso
+    "ToricVectorBundle"
+    compatibleBases
+    isLocallyFree
+///
+
+doc ///
+  Key
+    isLocallyFree
+    (isLocallyFree, ToricVectorBundle)
+  Headline
+    checks whether a toric reflexive sheaf is locally free
+  Usage
+    isLF = isLocallyFree E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    isLF : Boolean
+      true if the reflexive sheaf is locally free, false otherwise
+  Consequences
+    Item
+      The result of @TT "isLocallyFree"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#isLF"@.
+  Description
+    Text
+      Contrary to what the name suggests, @TO ToricVectorBundle@ may well encode a toric
+      reflexive sheaf that is not locally free. @TT "isLocallyFree"@ permits to check
+      whether a toric reflexive sheaf is locally free, that is, locally a direct sum of
+      invertible sheaves, that is, a vector bundle.
+
+      @TT "isLocallyFree"@ calls internally the methods @TO isLocallyWeil@ and
+      @TO toricChernCharacter@.
+    Example
+      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
+      filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{1,0}} }, matrix);
+      filtStep = apply( { {{0,1}}, {{0,1}}, {{0,1}} }, matrix);
+      E = toricVectorBundle (2,A3,filtMat,filtStep);
+      details E
+      isLocallyFree E
+    Example
+      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
+      D = {1,0,0};
+      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
+      details L
+      isLocallyWeil L
+      toricChernCharacter L
+      isLocallyFree L
+  Caveat
+    This method works for any toric reflexive sheaf on a toric variety, whose fan is
+    covered by cones of maximal dimension.
+  SeeAlso
+    "ToricVectorBundle"
+    toricChernCharacter
+    isLocallyWeil
+///
+
+doc ///
+  Key
+    cartierInd
+    (cartierInd, ToricVectorBundle)
+  Headline
+    computes the Cartier index
+  Usage
+    i = cartierInd E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    i : ZZ
+      Cartier index of E
+  Consequences
+    Item
+      The result of @TT "cartierInd"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#cartierInd"@.
+  Description
+    Text
+      Contrary to what the name suggests, @TO ToricVectorBundle@ may well encode a toric
+      reflexive sheaf that is not locally free. @TT "cartierInd"@ computes the Cartier
+      index, that is, the smallest non-negative integer i such that the pullback of the
+      bundle under the i-th toric Frobenius becomes locally free. In case of the
+      reflexive sheaf of a Weil divisor D, this is the smallest i such that iD is
+      Cartier. This method works well only on simplicial toric varieties.
+
+      @TT "cartierInd"@ calls internally the method @TO toricChernCharacter@.
+    Example
+      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
+      D = {1,0,0};
+      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
+      details L
+      cI = cartierInd L
+      isLocallyFree L
+      L2 = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( cI*D, i-> matrix{{-i}}));
+      isLocallyFree L2
+  Caveat
+    This method works for a toric reflexive sheaf, which is locally Weil (see
+    @TO isLocallyWeil@), on a toric variety, whose fan is covered by cones of maximal
+    dimension.
+  SeeAlso
+    "ToricVectorBundle"
+    toricChernCharacter
+///
+
+doc ///
+  Key
+    graphToricChernCharacter
+    (graphToricChernCharacter, ToricVectorBundle)
+  Headline
+    computes the lines connected the components of the toric Chern character of a toric vector bundle
+  Usage
+    g = graphToricChernCharacter E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    g : HashTable
+      whose keys are curve cones and the value of a key is a pair of the connected
+      components
+  Consequences
+    Item
+      The result of @TT "graphToricChernCharacter"@ will be stored as a
+      @TO cacheValue@ in @TT "E.cache#graphToricChernCharacter"@. It will be used by
+      other methods.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description,
+      @TT "graphToricChernCharacter"@ connects the component of its toric Chern
+      character.
+
+      @TT "graphToricChernCharacter"@ calls internally the method
+      @TO toricChernCharacter@.
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      c = toricChernCharacter E
+      g = graphToricChernCharacter E
+  SeeAlso
+    "ToricVectorBundle"
+    groundSet
+    compatibleBases
+    toricChernCharacter
+///
+
+doc ///
+  Key
+    separatesJets
+    isGloballyGenerated
+    isVeryAmple
+    (separatesJets, ToricVectorBundle)
+    (isGloballyGenerated, ToricVectorBundle)
+    (isVeryAmple, ToricVectorBundle)
+  Headline
+    computes up to which order a toric vector bundle separates jets
+  Usage
+    l = separatesJets E
+    b = isGloballyGenerated E
+    b = isVeryAmple E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    l : ZZ
+    b : Boolean
+  Consequences
+    Item
+      The result of @TT "separatesJets"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#separatesJets"@. It will be used by other methods.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description, @TT "separatesJets"@
+      determines up to which order the vector bundle separates jets. Note that a toric
+      vector bundle is globally generated or very ample, if it separates 0-jets or
+      1-jets, respectively, see [RJS, Theorem 1.2, 6.2 and 6.5]. Hence, the methods
+      @TT "isGloballyGenerated"@ and @TT "isVeryAmple"@ only ask whether
+      @TT "separatesJets"@ returns a non-negative or positive integer, respectively.
+
+      If the vector bundle is not even globally generated, then @TT "separatesJets"@
+      returns the value @TT "-infinity"@.
+
+      @TT "separatesJets"@ calls internally the methods @TO parliament@ and
+      @TO toricChernCharacter@; whereas @TT "isGloballyGenerated"@ and
+      @TT "isVeryAmple"@ are simple checks on the output of @TT "separatesJets"@.
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      separatesJets E
+      isGloballyGenerated E
+      isVeryAmple E
+    Text
+      In this example, the vector bundle $\mathcal E$, separates 1-jets, hence is very
+      ample.
+  Caveat
+    These methods work for toric vector bundles on a complete simplicial toric variety.
+
+    [RJS, Theorem 6.2, condition (iv)] is not checked, which might give a wrong result
+    in special cases (too many polytopes of the parliament share common vertices). If
+    this happens, the method @TT "separatesJets"@ will print a warning. In these cases,
+    also the results of @TT "isGloballyGenerated"@ and @TT "isVeryAmple"@ might be
+    wrong.
+  SeeAlso
+    "ToricVectorBundle"
+    parliament
+    compatibleBases
+    toricChernCharacter
+///
+
+doc ///
+  Key
+    restrictToInvCurves
+    isNef
+    isAmple
+    (restrictToInvCurves, ToricVectorBundle)
+    (isNef, ToricVectorBundle)
+    (isAmple, ToricVectorBundle)
+  Headline
+    computes the restrictions of a toric vector bundle to the torus invariant curves
+  Usage
+    l = restrictToInvCurves E
+    b = isNef E
+    b = isAmple E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    l : HashTable
+    b : Boolean
+  Consequences
+    Item
+      The result of @TT "restrictToInvCurves"@ will be stored as a @TO cacheValue@ in
+      @TT "E.cache#restrictionsToInvCurves"@. It will be used by other methods.
+  Description
+    Text
+      Given a toric vector bundle in Klyachko's description,
+      @TT "restrictToInvCurves"@ computes its restrictions to the torus invariant
+      curves, which are isomorphic to a direct sum of line bundles $\mathbb P^1$.
+      Recall that on $\mathbb P^1$, any vector bundle splits into
+      $\oplus_i O_{\mathbb P^1}(a_i)$. Therefore @TT "restrictToInvCurves"@ returns a
+      hash table with keys the invariant curves and as values lists with the integers
+      $a_i$.
+
+      By [HMP, Theorem 2.1], if all these integers $a_i$ are non-negative or positive,
+      the original toric vector bundle is nef or ample. Hence, the methods
+      @TT "isNef"@ and @TT "isAmple"@ check exactly that.
+
+      @TT "restrictToInvCurves"@ calls internally the method @TO toricChernCharacter@;
+      whereas @TT "isNef"@ and @TT "isAmple"@ are simple checks on the output of
+      @TT "restrictToInvCurves"@.
+    Example
+      E = tangentBundle(projectiveSpaceFan 2)
+      restrictToInvCurves E
+      isNef E
+      isAmple E
+    Text
+      In this example we see that the vector bundle is ample, as all integers are
+      positive.
+  Caveat
+    These methods work for toric vector bundles on a complete simplicial toric variety.
+  SeeAlso
+    "ToricVectorBundle"
+    parliament
+    compatibleBases
+    toricChernCharacter
+///
+
+doc ///
+  Key
+    wellformedBundleFiltrations
+    (wellformedBundleFiltrations, ToricVectorBundle)
+  Headline
+    produces the same toric vector bundle, but where the filtration steps are stored in matrices with ascending entries
+  Usage
+    F = wellformedBundleFiltrations E
+  Inputs
+    E : ToricVectorBundle
+  Outputs
+    F : ToricVectorBundle
+  Description
+    Text
+      A toric vector bundle in Klyachko's description as used in @TO "ToricVectorBundles"@
+      is given by ascending filtrations. Unfortunately, the filtration steps are not
+      always stored in an ascending way by certain methods, like
+      @TO "dual(ToricVectorBundle)"@ or
+      @TO "tensor(ToricVectorBundle,ToricVectorBundle)"@ (and maybe
+      others). This may cause problems in some methods of
+      @TT "PositivityToricBundles"@, for example in @TO "toricChernCharacter"@. This
+      method ensures that the filtration steps are stored in an ascending way and
+      therefore, that the methods of this package can be used safely.
+    Example
+      T = tangentBundle projectiveSpaceFan 2
+      E = T ** (dual T)
+      details E
+      toricChernCharacter E
+    Text
+      Note that the filtration steps of E are neither ascending nor descending. The
+      method @TO "toricChernCharacter"@ produces nonsense here:
+      $\mathcal{O}_{\mathbb P^2}$ is a direct summand of E, so 0 has to appear in the
+      toric Chern character.
+    Example
+      F = wellformedBundleFiltrations E
+      details F
+      toricChernCharacter F
+    Text
+      By passing to ascending filtration steps, the result becomes correct.
+  Caveat
+    This method works for any toric reflexive sheaf.
+  SeeAlso
+    "dual(ToricVectorBundle)"
+    "tensor(ToricVectorBundle,ToricVectorBundle)"
+///

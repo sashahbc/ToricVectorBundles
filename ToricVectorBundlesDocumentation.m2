@@ -940,10 +940,12 @@ doc ///
     Usage
         b = areIsomorphic(E,F)
     Inputs
-        E:ToricVectorBundle
-        F:ToricVectorBundle
+        E : ToricVectorBundle
+        F : ToricVectorBundle
+        certified => false : Boolean
+            optional argument for a significantly slower but certifiably correct answer
     Outputs
-        b:Boolean
+        b : Boolean
             whether @TT "E"@ and @TT "F"@ are isomorphic
     Description
         Text
@@ -964,10 +966,10 @@ doc ///
         then @TT "areIsomorphic(E,F)"@ will return @TT "false"@. Likewise, if the bundles are only
         defined over @TT "ZZ"@, the function will check for an isomorphism of the filtrations over
         @TT "ZZ"@.
-        The method checks several possible @TO ToricVectorBundleMap@ and checks if any of them is an 
-        isomorphism. However, it may happen that the method returns false when in fact the two sheaves 
-        are isomorphic. So the method @TO isIsomorphism@ can be used to see if a particular map is an isomorphism 
-        and store it in the cache of the varieties if they are isomorphic, making areIsomorphic return true in that case.
+        It is possible that the method returns @TT false@ even if the bundles are indeed isomorphic.
+        In this case, the user may decide to input the optional argument @TT certified => true@ for
+        a certified result. However, this comes at the cost of a significant slowdown, since the
+        computation requires a check depending on all permutations of the ground set.
     SeeAlso
         (isomorphism,ToricVectorBundle,ToricVectorBundle)
         isIsomorphism

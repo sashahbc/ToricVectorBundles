@@ -155,7 +155,6 @@ toricVectorBundle (NormalToricVariety, List, List) := ToricVectorBundle => (base
     if not same L then error("the ranks of the filtration matrices must be the same");
     rankE := first L;
     if any(#rays baseVariety, p -> #(indexesList_p) != numColumns matrixList_p) then error("the index lists must have entries corresponding to the columns of the filtration matrices");
-    -- TODO: dedice if we need this check
     if rank matrix {matrixList} > rankE then error("the underlying vector space must be the same for each ray");
     -- technically the filtration matrices need to be over the coefficient ring of E
     modifiedMatList := apply(matrixList, M -> sub(M, coefficientRing ring baseVariety));
@@ -407,8 +406,8 @@ symmetricPower (ZZ, ToricVectorBundle) := (l, TVB) -> (
     )
 
 ToricVectorBundle == ToricVectorBundle := (T1,T2) -> areIsomorphic(T1,T2)
-areIsomorphic = method()
-areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => (T1,T2) -> (    
+areIsomorphic = method(Options => true)
+areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => {certified => false} >> opts -> (T1,T2) -> (    
     -- First, check that the bundles have same rank, base variety, and filtration jumps.
     jumps := rsort unique flatten filtrationJumps T1;
     jumps' := rsort unique flatten filtrationJumps T2;
@@ -433,20 +432,23 @@ areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => (T1,T2) -> (
                 T1.cache.isomorphism#T2 = map(T2,T1,matrix {});
                 return true
                 );
+            perms := if opts.certified then permutations numColumns g1 else {toList (0..numColumns g1)};
             -- attempt to find the isomorphism between them.
-            for S1 in subsets(numColumns g1, rank T1) list (
-                for S2 in subsets(numColumns g2, rank T1) list (
-                    basis1 := g1_S1;
-                    basis2 := g2_S2;
-                    N := solve(transpose basis1, transpose basis2);
-                    if N =!= null then (
-                        f := map(T2, T1, transpose N);
-                        -- if this one is well defined and bijective, then it's our guy.
-                        if isWellDefined f and isInjective f and isSurjective f then (
-                            T1.cache.isomorphism#T2 = f;
-                            Ninv := solve(transpose basis2, transpose basis1);
-                            T2.cache.isomorphism#T1 = map(T1, T2, transpose Ninv);
-                            return true
+            for p in perms do (
+                for S1 in subsets(numColumns g1, rank T1) do (
+                    for S2 in subsets(numColumns g2, rank T1) do (
+                        basis1 := g1_(p_S1);
+                        basis2 := g2_(p_S2);
+                        N := solve(transpose basis1, transpose basis2);
+                        if N =!= null then (
+                            f := map(T2, T1, transpose N);
+                            -- if this one is well defined and bijective, then it's our guy.
+                            if isWellDefined f and isInjective f and isSurjective f then (
+                                T1.cache.isomorphism#T2 = f;
+                                Ninv := solve(transpose basis2, transpose basis1);
+                                T2.cache.isomorphism#T1 = map(T1, T2, transpose Ninv);
+                                return true
+                                )
                             )
                         )
                     )
@@ -747,8 +749,7 @@ net ToricVectorBundleMap := f -> (
     )
 
 map(ToricVectorBundle, ToricVectorBundle, Matrix):= ToricVectorBundleMap => opts -> (E2, E1, M) ->(
-    -- TODO; reformulate this check for non square matrices
-    --if numRows M != E2.ambRank or numColumns M != E1.ambRank then error " The dimensions of the matrix don't match the ranks of the bundles";
+    if numRows M != E2.ambRank then error "number of rows of matrix don't match ambient rank";
     if ring M =!= ring E1 or ring M =!= ring E2 then try sub(M, ring E1) then M = sub(M, ring E1) else error " The matrix needs to be defined over the same ring as the bundles";
     if variety E1 =!= variety E2 then error "The base varieties of the bundles have to coincide";
     new ToricVectorBundleMap from{
@@ -2107,7 +2108,7 @@ E4 = symmetricPower ( 2, T3)
 assert( E2 == E4 )
 TT = T** T
 TT3 = T3**T3
-assert( areIsomorphic( TT, TT3) )
+assert( areIsomorphic( TT, TT3, certified => true) )
 TT2 = T++ T
 TT32 = T3++T3
 assert( areIsomorphic( TT2, TT32) )
@@ -2141,21 +2142,6 @@ assert( symmetricPower(2, E1)== symmetricPower(2, E3 ))
 
 
 load "KaneyamaTests.m2"
-
--- Test ??
--- Checking isWellDefined TODO : I think this was intended for Klyachko type originally
--- addBase does not exist anumore
--*
-TEST ///
-T = toricVectorBundleKaneyama(2,pp1ProductFan 2)
-T1 = addBase(T,{matrix{{1,2},{3,1}},matrix{{-1,0},{3,1}},matrix{{1,2},{-3,-1}},matrix{{-1,0},{-3,-1}}})
-assert isWellDefined T1
-T = toricVectorBundleKaneyama(1,normalFan crossPolytope 3)
-L = apply({2,1,1,2,2,1,1,2}, i -> matrix {{i}});
-T = addFiltration(T,L)
-assert not isWellDefined T
-///
-*-
 
 ---------------------------------------------------------------------------
 -- TESTS for PositivityToricBundles
@@ -2405,21 +2391,15 @@ assert(isAmple V);
 ///
 
 
--- TODO : Redo this test 
-
 -- Test 6
 TEST ///
 -- Test with a randomized vector bundle on 3-dim variety
-
 r = 2 + random 4
 F = toricProjectiveSpace 1 ** hirzebruchSurface r
 E = randomDeformation tangentBundle F
-while not isLocallyWeil E do (
- E = randomDeformation(tangentBundle F,4)
-)
-
---applyValues(filtration E, entries)
---applyValues(base E, entries)
+while not isLocallyWeil E do (    
+    E = randomDeformation(tangentBundle F,4)
+    )
 
 gs = groundSet E
 p = parliament E;
@@ -2624,32 +2604,6 @@ applyPairs(filtFromTCC, (cone, filts) -> (
 ///
 
 *-
-
--- TODO: check if we still want the function and see how to test it
-
-
--*
--- Test 10
-TEST ///
--- the methods dual, tensor (and maybe others?) from ToricVectorBundles
--- may produce a ToricVectorBundle whose matrices containing the filtration steps
--- have not ascending entries.
--- The method wellformedBundleFiltrations (added in version 1.9) ensures ascending entries.
--- The following test fails when omitting this method.
-X = toricProjectiveSpace 2
-T = tangentBundle X
-E = wellformedBundleFiltrations( T ** (dual T))
-F = wellformedBundleFiltrations((dual T) ** T)
-
-origin = matrix map(ZZ^2,ZZ^1,0)
-
-assert( all(values toricChernCharacter E, L -> isMember(origin, L)) )
-assert( all(values toricChernCharacter F, L -> isMember(origin, L)) )
-///
-*-
-end
-
-
 
 ---------------------------------------
 -- END OF FILE

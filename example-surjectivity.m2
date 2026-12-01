@@ -8,33 +8,25 @@ genericFibre := E -> (
 	return filteredPiece(E,(rays X)#0,minE)
 )
 
-isSurjective2 := p -> (
-	if not isSurjective p.map then return false;
-	E = source p;
-	F = target p;
-	X = variety E;
-	
-	Emat = genericFibre E;
-	Fmat = genericFibre F;
-	for d in 1..dim X do (
-		for sigma in cones(d,fan X) do (
-			minE = min apply(sigma, r -> min filtrationJumps(E,(rays X)#r) );
-			minF = min apply(sigma, r -> min filtrationJumps(F,(rays X)#r) );
-			minEF = min {minE,minF}+1;
-			maxE = max apply(sigma, r -> max filtrationJumps(E,(rays X)#r) );
-			maxF = max apply(sigma, r -> max filtrationJumps(F,(rays X)#r) );
-			maxEF = max {maxE,maxF};
-			for i in minEF..maxEF do (
-				Ei = intersect(apply(sigma, r -> image filteredPiece(E,(rays X)#r,i)));
-				Fi = intersect(apply(sigma, r -> image filteredPiece(F,(rays X)#r,i)));
-				mati = (matrix p)*Emat*(gens Ei);
-				if image mati != Fi then return false
-			)
-		)
-	);
-	
-	return true
-)
+isSurjective2 := f -> (
+    E := source f;
+    F := target f;
+    X := variety E;
+    (Ej, Fj) := (filtrationJumps E, filtrationJumps F);
+    -- One needs to check over all cones in the fan...
+    -- This is because we can fail to be surjective on a codim k locus.
+    for sigma in max X do (
+        -- the only indices we need to check are those where the filtration changes.
+        inds := unique flatten for i in sigma list Ej_i | Fj_i;
+        -- for each cone, we intersect the filtrations, and check surjectivity on this intersection.
+        for i in inds list (
+            Ei := intersect(apply(sigma, r -> image filteredPiece(E,(rays X)#r,i)));
+            Fi := intersect(apply(sigma, r -> image filteredPiece(F,(rays X)#r,i)));
+            if image(matrix f * gens Ei) != Fi then return false
+            )
+        );
+    true
+    )
 
 ---- EXAMPLE 1 ----
 

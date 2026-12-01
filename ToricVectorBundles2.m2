@@ -174,7 +174,6 @@ toricVectorBundle (NormalToricVariety, HashTable) := {} >> o -> (baseVariety, fi
     toricVectorBundle(baseVariety, mats, jumps)
     )
 
---todo finish cleaning up pruningMap.
 chooseBasis = method()
 chooseBasis ToricVectorBundle := ToricVectorBundle => E -> (
     D := details E;
@@ -208,7 +207,9 @@ prune ToricVectorBundle := ToricVectorBundle => o -> E -> E.cache.minimalPresent
         -- once the number of columns equals the rank, we can prune.
         {transpose (transpose M * pr), J}
         );
-    toricVectorBundle(variety E, newfM, newfJ)
+    prunedE := toricVectorBundle(variety E, newfM, newfJ);
+    prunedE.cache.pruningMap = map(prunedE, E, pr);
+    prunedE
     )
 
 ---------------------------------------------------------------------------
@@ -219,7 +220,7 @@ trivialBundle = method()
 trivialBundle NormalToricVariety := X -> trivialBundle(X,1)
 trivialBundle(NormalToricVariety, ZZ) := (X,r) -> (
     if r < 0 then error("expected nonnegative rank");
-    H := hashTable for p in rays X list p => {id_((coefficientRing ring X)^r), toList(r:0)};    
+    H := hashTable for p in rays X list p => {id_((coefficientRing ring X)^r), toList(r:0)};
     toricVectorBundle(X, H)
 )
 
@@ -282,7 +283,7 @@ details = method()
 details ToricVectorBundle := tvb ->( 
     raysX := rays tvb;
     filts := filtrationMatrices tvb;
-    jumps := filtrationJumps tvb; 
+    jumps := filtrationJumps tvb;
     hashTable for i to #raysX -1 list(raysX_i => {filts_i, jumps_i})
 )
 
@@ -309,11 +310,11 @@ ToricVectorBundle ++ ToricVectorBundle := (tvb1,tvb2) -> (
     X := variety tvb1;
     nrays := #rays variety tvb1;
     -- The new filtration matrices are just the direct sums
-    L1:= filtrationMatrices tvb1; 
+    L1:= filtrationMatrices tvb1;
     L2:= filtrationMatrices tvb2;
     Lnew:= apply(nrays, i -> L1_i ++ L2_i);
     -- The new jumps are just the old jumps, corresponding to the correct columns.
-    J1:= filtrationJumps tvb1; 
+    J1:= filtrationJumps tvb1;
     J2:= filtrationJumps tvb2;
     Jnew:= apply(nrays, i -> J1_i | J2_i);
     toricVectorBundle(X, Lnew, Jnew)
@@ -323,10 +324,10 @@ ToricVectorBundle ** ToricVectorBundle := (tvb1,tvb2) -> tensor(tvb1,tvb2)
 tensor(ToricVectorBundle, ToricVectorBundle) := ToricVectorBundle => {} >> opts -> (tvb1, tvb2) -> (
     if variety tvb1 =!= variety tvb2 then error("expected the bundles to be over the same toric variety");
     X := variety tvb1;
-    L1 := filtrationMatrices tvb1; 
+    L1 := filtrationMatrices tvb1;
     L2 := filtrationMatrices tvb2;
     Lnew:= apply(#rays X, i -> L1_i**L2_i );
-    J1:= filtrationJumps tvb1; 
+    J1:= filtrationJumps tvb1;
     J2:= filtrationJumps tvb2;
     Jnew := apply(#rays X, p -> flatten apply(J1_p, e1 -> flatten apply(J2_p, e2 -> e1 + e2)));
     toricVectorBundle(X, Lnew, Jnew)
@@ -420,7 +421,7 @@ areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => (T1,T2) -> (
         T2.cache.isomorphism = new MutableHashTable;
         );
     -- if it's non-empty, look for T2 as target.
-    if T1.cache.isomorphism#?T2 then return true;    
+    if T1.cache.isomorphism#?T2 then return true;
     if not T1.cache.isomorphism#?T2 then (
         -- compute the ground sets of both.
         g1 := sub(matrix {groundSet T1}, ring T1);
@@ -703,7 +704,7 @@ isGeneral ToricVectorBundle :=  E -> (
             Eint := image id_(R^r);
             scan(Es, A -> Eint = intersect(Eint,A));
             dimInt:= r - rank Eint;
-            if minCodim != dimInt then( E.cache.isGeneral = false; return E.cache.isGeneral );    
+            if minCodim != dimInt then( E.cache.isGeneral = false; return E.cache.isGeneral );
             );
         );
     -- We apply the check to all the cones
@@ -713,7 +714,7 @@ isGeneral ToricVectorBundle :=  E -> (
 
 randomDeformation = method()
 randomDeformation ToricVectorBundle := tvb -> (
-    k := rank tvb;    
+    k := rank tvb;
     R:= ring tvb;
     -- Change the matrices in the filtration and preserve the jumps
     newMatrices := apply(filtrationMatrices tvb, M -> (
@@ -799,7 +800,7 @@ isWellDefined ToricVectorBundleMap := Boolean => f ->(
             << "-- expected cache to be a CacheTable" << endl
             );
         return false
-        );    
+        );
     --Check mathematical structure
     E1 := source f;
     E2 := target f;
@@ -818,7 +819,7 @@ isWellDefined ToricVectorBundleMap := Boolean => f ->(
         for i from m1 to m2 do (
             -- not writing rank E2 allows for matrices that are not square (see cokernel)
             f1 := map(amb, , sub( M * filteredPiece(E1,p,i), RX));
-            f2 := map(amb, , sub(filteredPiece(E2,p,i),RX));            
+            f2 := map(amb, , sub(filteredPiece(E2,p,i),RX));
             if not isSubset(image f1, image f2) then (
                 if debugLevel > 0 then (
                     << ("--the image of the source is not contained in the target at index " | net i) << endl
@@ -833,30 +834,35 @@ isWellDefined ToricVectorBundleMap := Boolean => f ->(
     )
 
 isInjective ToricVectorBundleMap := f -> (
-    X := variety(source f);
-    D := details source f;
-    -- we assume the map is well defined. if it isn't, this might return true
-    -- but the map doesn't make sense.
-    if all for p in rays X list (
-        if rank ((matrix f) * (D#p)_0) == rank source f then true else (
-            if debugLevel > 0 then << "failed injectivity at ray " << p << endl;
-            false
-            )
-        ) then true else false
+    -- We just need to check if the map on the torus identity fibre is injective.
+    -- Since any of the filtration matrices is a basis for this space, we just
+    -- check if its image has the same rank as it started with.
+    if rank((matrix f) * first filtrationMatrices source f) == rank source f then true else false
     )
 
 isSurjective ToricVectorBundleMap := f -> (
-    Ds := details source f;
-    Dt := details target f;
-    if all for p in rays source f list (
-        jumps := unique (Ds#p_1 | Dt#p_1);
-        if all for i in jumps list (
-            if rank ((matrix f) * filteredPiece(source f,p,i)) == rank filteredPiece(target f, p, i) then true else (
-                if debugLevel > 0 then << "failed surjectivity at ray " << p << " and index " << i << endl;
-                false
+    E := source f;
+    F := target f;
+    X := variety E;
+    (Ej, Fj) := (filtrationJumps E, filtrationJumps F);
+    -- One needs to check over all cones in the fan...
+    -- This is because we can fail to be surjective on a codim k locus.
+    for d to dim X do (
+        for sigma in (orbits X)#d do (
+            -- the only indices we need to check are those where the filtration changes.
+            inds := unique flatten for i in sigma list Ej_i | Fj_i;
+            -- for each cone, we intersect the filtrations, and check surjectivity on this intersection.
+            for i in inds list (
+                Ei := intersect(apply(sigma, r -> image filteredPiece(E,(rays X)#r,i)));
+                Fi := intersect(apply(sigma, r -> image filteredPiece(F,(rays X)#r,i)));
+                if image(matrix f * gens Ei) != Fi then (
+                    if debugLevel > 0 then << "failed surjectivity for cone " << sigma << " and index " << i << endl;
+                    return false
+                    )
                 )
-            ) then true else false
-        ) then true else false
+            )
+        );
+    true
     )
 
 image ToricVectorBundleMap := f ->(
@@ -1026,55 +1032,53 @@ weilToKlyachko List := ToricVectorBundle => WD -> (
 fineGr = (X,A,n) -> (
     S:= ring X;
     -- Define a section of the Weil to Cl map
-  D := fromWDivToCl X;
-  (Dsnf, U, V) := smithNormalForm D;
-   J := matrix table(numColumns D, numRows D, (i,j) ->
+    D := fromWDivToCl X;
+    (Dsnf, U, V) := smithNormalForm D;
+    J := matrix table(numColumns D, numRows D, (i,j) ->
         if i == j then 1 else 0
-    );
-  L := V * J * U;
-
-
-  -- Source degrees
-  p := numColumns (A);
-  MS := new MutableHashTable from apply(p , j -> {j,{}});
-  -- target degrees
-  q := numRows (A);
-  NS := new MutableHashTable from apply(q , i -> {i,{}});
-  aux := apply(entries A, i -> apply( i, j -> exponents j));
-  jnew := 0;
-  inew := 0; 
- MS#0 = flatten entries (L* matrix {(degrees source A )_0});
--- Track lists of degrees instead of cloning the MutableHashTables
-  oldMS := apply(p, j -> MS#j);
-  oldNS := apply(q, i -> NS#i);
-  currentMS :={};
-  currentNS :={};
-  while isMember({}, values MS) or isMember({}, values NS) do(
-      if oldMS == currentMS and oldNS == currentNS then(
-          jnew = min apply(p, j -> if MS#j == {} then( j)else( infinity) );
-          if jnew != infinity then( MS#jnew= flatten entries (L* matrix {(degrees source A )_jnew}); )else(
-          inew = min apply(q, i -> if NS#i == {} then( i)else( infinity) );
-          if inew != infinity then( NS#inew= flatten entries (L* matrix {(degrees source A )_inew}); );
-          );
-      );
-      oldMS = apply(p, j -> MS#j);
-      oldNS = apply(q, i -> NS#i);
-      for j from 0 to p-1 do(
-          for i from 0 to q-1 do(
-              if (aux_i)_j != {} then(
-                  if NS#i !={} and MS#j == {}  then(MS#j = flatten (aux_i)_j + NS#i );
-                  if MS#j !={} and NS#i == {} then(NS#i = - flatten (aux_i)_j + MS#j);
-              );
-          );
-      );
-      currentMS = apply(p, j -> MS#j);
-      currentNS = apply(q, i -> NS#i);
-  ); 
-  sdegs := - apply(p , j -> MS#j );
-  tdegs := - apply(q , i -> NS#i );
-  R := newRing( S, Degrees => entries id_(ZZ^(n)));
-  map(R^tdegs,R^sdegs,sub(A, R) )
-)
+        );
+    L := V * J * U;
+    -- Source degrees
+    p := numColumns (A);
+    MS := new MutableHashTable from apply(p , j -> {j,{}});
+    -- target degrees
+    q := numRows (A);
+    NS := new MutableHashTable from apply(q , i -> {i,{}});
+    aux := apply(entries A, i -> apply( i, j -> exponents j));
+    jnew := 0;
+    inew := 0;
+    MS#0 = flatten entries (L* matrix {(degrees source A )_0});
+    -- Track lists of degrees instead of cloning the MutableHashTables
+    oldMS := apply(p, j -> MS#j);
+    oldNS := apply(q, i -> NS#i);
+    currentMS :={};
+    currentNS :={};
+    while isMember({}, values MS) or isMember({}, values NS) do(
+        if oldMS == currentMS and oldNS == currentNS then(
+            jnew = min apply(p, j -> if MS#j == {} then( j)else( infinity) );
+            if jnew != infinity then( MS#jnew= flatten entries (L* matrix {(degrees source A )_jnew}); )else(
+                inew = min apply(q, i -> if NS#i == {} then( i)else( infinity) );
+                if inew != infinity then( NS#inew= flatten entries (L* matrix {(degrees source A )_inew}); );
+                );
+            );
+        oldMS = apply(p, j -> MS#j);
+        oldNS = apply(q, i -> NS#i);
+        for j from 0 to p-1 do(
+            for i from 0 to q-1 do(
+                if (aux_i)_j != {} then(
+                    if NS#i !={} and MS#j == {}  then(MS#j = flatten (aux_i)_j + NS#i );
+                    if MS#j !={} and NS#i == {} then(NS#i = - flatten (aux_i)_j + MS#j);
+                    );
+                );
+            );
+        currentMS = apply(p, j -> MS#j);
+        currentNS = apply(q, i -> NS#i);
+        );
+    sdegs := - apply(p , j -> MS#j );
+    tdegs := - apply(q , i -> NS#i );
+    R := newRing( S, Degrees => entries id_(ZZ^(n)));
+    map(R^tdegs,R^sdegs,sub(A, R) )
+    )
 
 
 
@@ -1083,9 +1087,7 @@ fineGr = (X,A,n) -> (
 
 moduleToKlyachko = method(Options => {Strategy => "image"})
 -- A: presentation of the module we are sheafifying that is fine-graded
-
 -- TODO: deal with 0 matrix
-
 moduleToKlyachko (NormalToricVariety, Matrix):= opts -> (X,A) -> (
     -- Obtain the ToricVectorBundleMap associated to the presentation
   S := ring A;
@@ -1107,7 +1109,7 @@ moduleToKlyachko (NormalToricVariety, Matrix):= opts -> (X,A) -> (
     -- The map evaluates the variables to be 1 which should give the map at the fiber over the identity point
     phi := map( coefficientRing S, S, toList(n:1));
     -- Avoids problems with the image of the map being a module for instance
-    Anew :=   matrix entries A; 
+    Anew :=   matrix entries A;
     f:= map( targ2 , sour2, phi**Anew);
     f
 )
@@ -1180,7 +1182,7 @@ Cone ? Cone := (C1,C2) -> (
           if R1 != R2 then (
           R1 = apply(numColumns R1, i -> R1_{i});
           R2 = apply(numColumns R2, i -> R2_{i});
-          (a,b) := (set R1,set R2); 
+          (a,b) := (set R1,set R2);
           r := (sort matrix {join(select(R1,i->not b#?i),select(R2,i->not a#?i))})_{0};
           if a#?r then symbol > else symbol <)
           else (
@@ -1320,7 +1322,7 @@ filtrations = method()
 filtrations ToricVectorBundle := E -> (
     filtMats := filtrationMatrices E;
     filtJumps := filtrationJumps E;
-    (rng, matTable) := ({},{});    
+    (rng, matTable) := ({},{});
     if E != trivialBundle(variety E, 0) then (
         -- this is the range where we want to print
         rng = {(min flatten filtJumps)-1, (max flatten filtJumps)+2};
@@ -2823,7 +2825,7 @@ cokernel (ToricVectorBundleMap) := f ->(
 
 cokernel ToricVectorBundleMap := f ->(
     if not isWellDefined(f) then ( error (" The map is not well defined"));
-    if isSurjective(f) then( return trivialBundle(variety source (f), 0) );     
+    if isSurjective(f) then( return trivialBundle(variety source (f), 0) );
     M := f.map;
     E1:= source f;
     E2 := target f;

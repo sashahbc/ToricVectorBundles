@@ -4,6 +4,7 @@
 
 beginDocumentation()
 
+-*
 doc ///
     Key
         PositivityToricBundles
@@ -27,8 +28,6 @@ doc ///
         Text
             For the mathematical background see
 ///
-
--*
 
   UL {
    {"[K] Alexander Klyachko, ", EM "Equivariant bundles over toral varieties", ", Izv. Akad. Nauk SSSR Ser. Mat., 53, 1989."},

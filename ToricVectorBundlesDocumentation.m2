@@ -1880,26 +1880,22 @@ doc ///
         The toric vector bundle associated to a Weil decoration.
     Usage
         E = weilToKlyachko(WD)
-        E = weilToKlyachko(X,WD)
-        E = weilToKlyachko(X,L)
     Inputs
-        X : NormalToricVariety
-        WD : WeilDecoration 
-        L : List
+        WD : List
             a list of pairs of stratum subspaces and divisor coefficients
     Outputs
         E : ToricVectorBundle
     Description
         Text
-            Given a @TO "WeilDecoration"@ @TT "WD"@ on some @TO "NormalToricVarieties:NormalToricVariety"@ @TT "X"@, it associates its
+            Given a @TO "WeilDecoration"@ @TT "WD"@ on some @TO "NormalToricVarieties:NormalToricVariety"@ @TT "X"@ as a list of pairs, it associates its
             corresponding unique @TO "ToricVectorBundle"@ @TT "E"@. 
-            For each ray of @TT "X"@, we have a filtrations with the related jumps.
+            For each ray of @TT "X"@, we have a filtration with the related jumps.
         Example
             X = toricProjectiveSpace 3;
             V = tangentBundle X;
             WD = weilDecoration V;
             E = weilToKlyachko WD;
-            filtrations
+            filtrations E
         Text
             Alternatively, one can input the underlying normal toric variety together with the Weil decoration as a hashTable or
             as a list of pairs of stratum subspaces and divisor coefficients.
@@ -1911,31 +1907,6 @@ doc ///
 *-
 -*
 =======
-
-doc /// --TO REMOVE after changing the type of WeilDecoration to a list
-    Key
-        strata
-        (strata, WeilDecoration)
-    Headline
-        The list of pairs of stratum subspaces and divisor coefficients of a Weil decoration
-    Usage
-        S = strata(WD)
-    Inputs
-        WD : WeilDecoration
-    Outputs
-        S : List
-          pairs consisting of a stratum subspace and its decorating divisor
-    Description
-        Text
-            Given a @TO "WeilDecoration"@ @TT "WD"@, it outputs the contents of the hashTable as a list of pairs.
-        Example
-            X = toricProjectiveSpace 3;
-            E = tangentBundle X;
-            WD = weilDecoration E;
-            S = strata(WD)
-    SeeAlso
-        weilDecoration
-///
 
 doc ///
     Key

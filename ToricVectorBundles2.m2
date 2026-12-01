@@ -1080,11 +1080,6 @@ fineGr = (X,A,n) -> (
     map(R^tdegs,R^sdegs,sub(A, R) )
     )
 
-
-
-
-
-
 moduleToKlyachko = method(Options => {Strategy => "image"})
 -- A: presentation of the module we are sheafifying that is fine-graded
 -- TODO: deal with 0 matrix
@@ -1789,11 +1784,34 @@ E2' = toricVectorBundle(Y,filtmats, filtrationJumps E1')
 assert(map isomorphism(E1',E2') == M)
 ///
 
--- No test for isTwistOf?
+-- Test 12
+-- Check for isTwistOf
+
+TEST ///
+X = toricProjectiveSpace 2;
+T = tangentBundle X;
+O = lineBundle(toricDivisor({0,0,0},X));
+
+assert isTwistOf(T,T)
+
+assert isTwistOf(T, T ** lineBundle(toricDivisor({2,0,0},X)))
+assert isTwistOf(T, T ** lineBundle(toricDivisor({-1,0,0},X)))
+
+assert isTwistOf(T, T ** lineBundle(toricDivisor({1, -3, 2},X)))
+assert isTwistOf(T ** lineBundle(toricDivisor({1, -3, 2},X)), T)
+
+assert isTwistOf(T, cotangentBundle X)
+
+assert isTwistOf(lineBundle(toricDivisor({1,0,0},X)), lineBundle(toricDivisor({0,0,-5},X)))
+
+P = lineBundle(toricDivisor({1,0,0},X));
+assert not isTwistOf(O++O, O++P)
+assert not isTwistOf(O++P, T)
+///
 
 -- Tests for cohomological computations
 
--- Test 12
+-- Test 13
 -- Checking eulerChi
 TEST ///
 T = tangentBundle hirzebruchSurface 3;
@@ -1804,7 +1822,7 @@ T = cotangentBundle toricProjectiveSpace 4;
 assert(eulerChi T == -1) -- eulerChi T == 2 :(
 ///
 
--- Test 13
+-- Test 14
 -- Checking cohomology for Klyachko
 TEST ///
 T1 = trivialBundle(X = toricProjectiveSpace 1 ** toricProjectiveSpace 1, 2)
@@ -1824,7 +1842,7 @@ assert(sort degrees cohomology(2,T3) == {})
 assert(sort degrees cohomology(3,T3) == {})
 ///
 
--- Test 14
+-- Test 15
 -- Checking deltaE for Klyachko
 TEST ///
 T = trivialBundle(toricProjectiveSpace(2),3)
@@ -1835,7 +1853,7 @@ T = cotangentBundle(toricProjectiveSpace(1) ** toricProjectiveSpace(1) ** toricP
 assert(deltaE T == convexHull matrix {{-1,1,-1,1,-1,1,-1,1},{-1,-1,1,1,-1,-1,1,1},{-1,-1,-1,-1,1,1,1,1}})
 ///
 
--- Test 15
+-- Test 16
 -- Checking isGeneral
 TEST ///
 T = tangentBundle (toricProjectiveSpace 1 ** toricProjectiveSpace 1 ** toricProjectiveSpace 1)
@@ -1849,7 +1867,7 @@ assert not isGeneral T
 
 ///
 
--- Test 16
+-- Test 17
 -- Checking twist
 TEST ///
 T = tangentBundle toricProjectiveSpace 3
@@ -1876,7 +1894,7 @@ assert(areIsomorphic(T, T1**L) )
 
 -- Tests for maps
 
--- Test 17
+-- Test 18
 --Test for ToricVectorBundleMap
 TEST ///
 PP3 = toricProjectiveSpace 3;
@@ -1892,7 +1910,7 @@ assert(map tvbMap === M)
 
 ///
 
--- Test 18
+-- Test 19
 --Test for isWellDefined for ToricVectorBundleMap
 TEST ///
 X = toricProjectiveSpace 3;
@@ -1912,7 +1930,7 @@ assert (not isWellDefined map(E, L1 ++ L2 ++ L3, id_((ring E)^3)))
 ///
 
 -- Tests for isInjective and isSurjective
--- Test 19
+-- Test 20
 TEST ///
 X = toricProjectiveSpace 2
 D1 = toricDivisor({1,0,0},X)
@@ -1941,7 +1959,7 @@ assert (isSurjective g)
 assert (not isSurjective f)
 ///
 
--- Test 20
+-- Test 21
 -- Test for image, kernel and cokernel
 TEST ///
 X = toricProjectiveSpace(3, CoefficientRing=> ZZ/101);
@@ -1993,7 +2011,7 @@ f = map(E ++ E, E ++ E, transpose M)
 assert(image f == E)
 ///
 
--- Test 21
+-- Test 22
 --Checking direct sum of maps
 TEST ///
 X = toricProjectiveSpace 1
@@ -2006,7 +2024,7 @@ h = f ++ g
 assert(h.map == matrix(QQ,{{4,0},{0,7}}))
 ///
 
--- Test 22
+-- Test 23
 --Checking tensor of maps
 TEST ///
 X = toricProjectiveSpace 1
@@ -2021,7 +2039,7 @@ assert(h.map == matrix(QQ,{{12,0},{0,21}}))
 ///
 
 -- Tests for Weil decorations
--- Test 23
+-- Test 24
 --Checking weilDecoration on the direct sum of the tangent bundle with a line bundle on P2.
 TEST ///
 M = toricProjectiveSpace 2;
@@ -2034,7 +2052,7 @@ E = weilToKlyachko W
 assert(E == V)
 ///
 
--- Test 24
+-- Test 25
 TEST ///
 -- BUG areIsomorphic shouldn't fail here fails for T3 and T1
 X = toricProjectiveSpace 2
@@ -2046,7 +2064,7 @@ assert(T1==T2)
 ///
 
 
---Test 25
+--Test 26
 --Test for toricDivisor ? toricDivisor, gcd and lcm
 TEST ///
 --toricDivisor ? toricDivisor
@@ -2075,7 +2093,7 @@ assert(lcm(D1,D5) == D7)
 
 ///
 
--- Test 26
+-- Test 27
 -- Test for non-square matrices
 TEST ///
 T = cotangentBundle (X = hirzebruchSurface 3)
@@ -2096,7 +2114,7 @@ TT32 = T3++T3
 assert( areIsomorphic( TT2, TT32) )
 ///
 
--- Test 27
+-- Test 28
 -- More test for non-square matrices
 TEST ///
 X = toricProjectiveSpace 3
@@ -2795,8 +2813,6 @@ satisfiesCompatibility := E -> (
     if any(decomps, d -> d == {}) then false else (E.cache.eigenspaceDecompositions = decomps; true)
     )
 
-
--- todo not quite working.
 cokernel (ToricVectorBundleMap) := f ->(
     if not isWellDefined f then error("The map is not well defined");
     E := target f;
@@ -2840,7 +2856,6 @@ cokernel ToricVectorBundleMap := f ->(
     ipr := map(source pr, target pr, inverse pr);
     L:= apply(Xrays,  p ->
         apply(steps, i ->(
-                -- TO DO: fix this
                 amb := module (ring E2) ^ (rank E2);
                 f1 := image map(amb, , sub(M * filteredPiece(E1,p,i),RX));
                 f2 := image map(amb, , sub(filteredPiece(E2,p,i),RX));

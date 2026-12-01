@@ -433,7 +433,7 @@ fan ToricVectorBundleKaneyama := T -> T#"ToricVariety"
 -- PURPOSE : Checking if two toric vector bundles (Kaneyama) are equal
 --   INPUT : '(tvb1,tvb2)',  two ToricVectorBundleKaneyama
 --  OUTPUT : 'true' or 'false' 
-ToricVectorBundleKaneyama == ToricVectorBundleKaneyama := (tvb1,tvb2) -> tvb1 === tvb2
+ToricVectorBundleKaneyama == ToricVectorBundleKaneyama := (tvb1,tvb2) -> details tvb1 === details tvb2
 
 -- PURPOSE : Computing the tensor product of two toric vector bundles (Kaneyama) over the same Fan
 --   INPUT : '(tvb1,tvb2)',  two ToricVectorBundle Kaneyama over the same Fan in the same description

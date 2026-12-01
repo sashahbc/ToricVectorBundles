@@ -1786,6 +1786,28 @@ assert(map isomorphism(E1',E2') == M)
 
 -- No test for isTwistOf?
 
+TEST ///
+X = toricProjectiveSpace 2;
+T = tangentBundle X;
+O = lineBundle(toricDivisor({0,0,0},X));
+
+assert isTwistOf(T,T)
+
+assert isTwistOf(T, T ** lineBundle(toricDivisor({2,0,0},X)))
+assert isTwistOf(T, T ** lineBundle(toricDivisor({-1,0,0},X)))
+
+assert isTwistOf(T, T ** lineBundle(toricDivisor({1, -3, 2},X)))
+assert isTwistOf(T ** lineBundle(toricDivisor({1, -3, 2},X)), T)
+
+assert isTwistOf(T, cotangentBundle X)
+
+assert isTwistOf(lineBundle(toricDivisor({1,0,0},X)), lineBundle(toricDivisor({0,0,-5},X)))
+
+P = lineBundle(toricDivisor({1,0,0},X));
+assert not isTwistOf(O++O, O++P)
+assert not isTwistOf(O++P, T)
+///
+
 -- Tests for cohomological computations
 
 -- Test 12

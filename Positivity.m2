@@ -99,8 +99,7 @@ poset ToricVectorBundle := List => (cacheValue symbol posetTvb)(E -> (
     -- do all possible intersections (over ring of defintion of E)
     intersections := apply( cartesianProduct values flags E, L -> intersect( apply(L, l -> image promote(l,ring E) ) ) );
     -- remove 0-dimensional spaces and duplicates 
-    intersections = toList set select( intersections, V -> rank V > 0 );
-    intersections
+    unique select( intersections, V -> rank V > 0 )
     ))
 
 -- MAIN METHOD: groundSet ----------------------------------------
@@ -117,7 +116,7 @@ groundSet ToricVectorBundle := List => {Verbosity => 0, preferredGenerators => {
     intersections := poset E;
     if opts#Verbosity>0 then << "Poset of proper linear subspaces of E: " << endl << apply(intersections,gens) << endl;
     R := ring E;
-    G := toList set select( intersections, V -> rank V == 1 );
+    G := select( intersections, V -> rank V == 1 );
     if opts#Verbosity>0 then << "Initialize G with the one-dimensional subspaces: " << endl << apply(G,gens) << endl;
     for k in 2..rank E do (
         Vs := select( intersections, V -> rank V == k );
@@ -154,7 +153,7 @@ groundSet ToricVectorBundle := List => {Verbosity => 0, preferredGenerators => {
         )
     );
 -- return to ZZ
-    apply(toList set G, g -> primitive gens g)
+    apply(unique G, g -> primitive gens g)
 ))
 
 ------------------------------------------------------------------------------

@@ -133,7 +133,7 @@ doc ///
       containing elements of ground set as one column matrices
   Consequences
     Item
-      The result of @TT "groundSet"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "groundSet"@ will be stored as a cacheValue in
       @TT "E.cache#groundSet"@. It will be used by other methods.
   Description
     Text
@@ -178,7 +178,7 @@ doc ///
       @TO Polyhedron@
   Consequences
     Item
-      The result of @TT "parliament"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "parliament"@ will be stored as a cacheValue in
       @TT "E.cache#parliament"@. It will be used by other methods.
   Description
     Text
@@ -189,10 +189,9 @@ doc ///
       p = parliament E
       applyValues(p, vertices)
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       apply(values parliament L, vertices)
     Text
       If the toric variety is two-dimensional, then the result can be visualised
@@ -264,7 +263,7 @@ doc ///
       whose keys are maximal cones and the value of a key is a @TO matrix@
   Consequences
     Item
-      The result of @TT "compatibleBases"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "compatibleBases"@ will be stored as a cacheValue in
       @TT "E.cache#compatibleBases"@. It will be used by other methods.
   Description
     Text
@@ -302,13 +301,13 @@ doc ///
       matrices
   Consequences
     Item
-      The result of @TT "toricChernCharacter"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "toricChernCharacter"@ will be stored as a cacheValue in
       @TT "E.cache#toricChernCharacter"@. @BR{}@
       As a side product, this method checks whether the sheaf given is locally free
-      this will be stored as a @TO cacheValue@ in @TT "E.cache#isLF"@. This value is
+      this will be stored as a cacheValue in @TT "E.cache#isLF"@. This value is
       returned by the method @TO "isLocallyFree"@. @BR{}@
       Additionally, @TT "toricChernCharacter"@ determines the Cartier index, which will
-      be stored as a @TO cacheValue@ in @TT "E.cache#cartierInd"@. This value is
+      be stored as a cacheValue in @TT "E.cache#cartierInd"@. This value is
       returned by the method @TO "cartierInd"@.
   Description
     Text
@@ -317,7 +316,7 @@ doc ///
 
       @TT "toricChernCharacter"@ calls internally the method @TO compatibleBases@.
     Example
-      E = tangentBundle toricProjectiveSpace2
+      E = tangentBundle toricProjectiveSpace 2
       toricChernCharacter E
   Caveat
     This method works for a toric reflexive sheaf which is locally Weil (see
@@ -347,7 +346,7 @@ doc ///
       true if the reflexive sheaf is locally Weil, false otherwise
   Consequences
     Item
-      The result of @TT "isLocallyWeil"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "isLocallyWeil"@ will be stored as a cacheValue in
       @TT "E.cache#isLW"@.
   Description
     Text
@@ -361,11 +360,11 @@ doc ///
       @TT "isLocallyWeil"@ calls internally the method @TO compatibleBases@, if all the
       bases have as many elements as the rank of the sheaf, then it is locally Weil.
     Example
-      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
+      A3 = affineSpace 3
       filtMat = apply( { {{1,0,0},{0,1,0},{0,0,1}}, {{0,1,0},{1,0,0},{0,0,1}}, {{1,1,0},{1,0,0},{0,0,1}} }, matrix);
-      filtStep = apply( { {{0,1,1}}, {{0,1,1}}, {{0,1,1}} }, matrix);
-      E = toricVectorBundle (3,A3,filtMat,filtStep);
-      details E
+      filtStep = { {1,0,0}, {1,0,0}, {1,0,0} };
+      E = toricVectorBundle (A3,filtMat,filtStep);
+      filtrations E
       isLocallyWeil E
       compatibleBases E
   Caveat
@@ -392,7 +391,7 @@ doc ///
       true if the reflexive sheaf is locally free, false otherwise
   Consequences
     Item
-      The result of @TT "isLocallyFree"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "isLocallyFree"@ will be stored as a cacheValue in
       @TT "E.cache#isLF"@.
   Description
     Text
@@ -404,17 +403,16 @@ doc ///
       @TT "isLocallyFree"@ calls internally the methods @TO isLocallyWeil@ and
       @TO toricChernCharacter@.
     Example
-      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
-      filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{1,0}} }, matrix);
-      filtStep = apply( { {{0,1}}, {{0,1}}, {{0,1}} }, matrix);
-      E = toricVectorBundle (2,A3,filtMat,filtStep);
-      details E
+      A3 = affineSpace 3;
+      filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{0,1}} }, matrix);
+      filtStep = { {0,1}, {0,1}, {0,1} };
+      E = toricVectorBundle (A3,filtMat,filtStep);
+      filtrations E
       isLocallyFree E
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       isLocallyWeil L
       toricChernCharacter L
       isLocallyFree L
@@ -442,7 +440,7 @@ doc ///
       Cartier index of E
   Consequences
     Item
-      The result of @TT "cartierInd"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "cartierInd"@ will be stored as a cacheValue in
       @TT "E.cache#cartierInd"@.
   Description
     Text
@@ -455,13 +453,12 @@ doc ///
 
       @TT "cartierInd"@ calls internally the method @TO toricChernCharacter@.
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       cI = cartierInd L
       isLocallyFree L
-      L2 = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( cI*D, i-> matrix{{-i}}));
+      L2 = lineBundle( cI*P112_0 );
       isLocallyFree L2
   Caveat
     This method works for a toric reflexive sheaf, which is locally Weil (see
@@ -489,7 +486,7 @@ doc ///
   Consequences
     Item
       The result of @TT "graphToricChernCharacter"@ will be stored as a
-      @TO cacheValue@ in @TT "E.cache#graphToricChernCharacter"@. It will be used by
+      cacheValue in @TT "E.cache#graphToricChernCharacter"@. It will be used by
       other methods.
   Description
     Text
@@ -500,7 +497,7 @@ doc ///
       @TT "graphToricChernCharacter"@ calls internally the method
       @TO toricChernCharacter@.
     Example
-      E = tangentBundle toricProjectiveSpace 2)
+      E = tangentBundle toricProjectiveSpace 2
       c = toricChernCharacter E
       g = graphToricChernCharacter E
   SeeAlso
@@ -531,7 +528,7 @@ doc ///
     b : Boolean
   Consequences
     Item
-      The result of @TT "separatesJets"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "separatesJets"@ will be stored as a cacheValue in
       @TT "E.cache#separatesJets"@. It will be used by other methods.
   Description
     Text
@@ -592,7 +589,7 @@ doc ///
     b : Boolean
   Consequences
     Item
-      The result of @TT "restrictToInvCurves"@ will be stored as a @TO cacheValue@ in
+      The result of @TT "restrictToInvCurves"@ will be stored as a cacheValue in
       @TT "E.cache#restrictionsToInvCurves"@. It will be used by other methods.
   Description
     Text
@@ -654,7 +651,7 @@ doc ///
     Example
       T = tangentBundle toricProjectiveSpace 2
       E = T ** (dual T)
-      details E
+      filtrations E
       toricChernCharacter E
     Text
       Note that the filtration steps of E are neither ascending nor descending. The
@@ -663,7 +660,7 @@ doc ///
       toric Chern character.
     Example
       F = wellformedBundleFiltrations E
-      details F
+      filtrations F
       toricChernCharacter F
     Text
       By passing to ascending filtration steps, the result becomes correct.

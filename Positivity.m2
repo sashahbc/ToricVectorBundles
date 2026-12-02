@@ -99,8 +99,7 @@ poset ToricVectorBundle := List => (cacheValue symbol posetTvb)(E -> (
     -- do all possible intersections (over ring of defintion of E)
     intersections := apply( cartesianProduct values flags E, L -> intersect( apply(L, l -> image promote(l,ring E) ) ) );
     -- remove 0-dimensional spaces and duplicates 
-    intersections = toList set select( intersections, V -> rank V > 0 );
-    intersections
+    unique select( intersections, V -> rank V > 0 )
     ))
 
 -- MAIN METHOD: groundSet ----------------------------------------
@@ -117,7 +116,7 @@ groundSet ToricVectorBundle := List => {Verbosity => 0, preferredGenerators => {
     intersections := poset E;
     if opts#Verbosity>0 then << "Poset of proper linear subspaces of E: " << endl << apply(intersections,gens) << endl;
     R := ring E;
-    G := toList set select( intersections, V -> rank V == 1 );
+    G := select( intersections, V -> rank V == 1 );
     if opts#Verbosity>0 then << "Initialize G with the one-dimensional subspaces: " << endl << apply(G,gens) << endl;
     for k in 2..rank E do (
         Vs := select( intersections, V -> rank V == k );
@@ -154,7 +153,7 @@ groundSet ToricVectorBundle := List => {Verbosity => 0, preferredGenerators => {
         )
     );
 -- return to ZZ
-    apply(toList set G, g -> primitive gens g)
+    apply(unique G, g -> primitive gens g)
 ))
 
 ------------------------------------------------------------------------------
@@ -375,7 +374,7 @@ graphToricChernCharacter ToricVectorBundle := HashTable => {Verbosity => 0} >> o
         ))
 
 ------------------------------------------------------------------------------
--- METHOD: separateJets
+-- METHOD: separatesJets
 ------------------------------------------------------------------------------
 separatesJetsLocally = method(Options => true)
 separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => {Verbosity => 0} >> opts -> (tvb,sigma) -> (
@@ -384,7 +383,7 @@ separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => {Verbosity => 0} >> opts 
     if opts#Verbosity>0 then << "for the maximal cone sigma " << sigmaMat << endl;
     R := ring tvb;
     uSigma := apply((toricChernCharacter tvb)#sigmaMat, c -> promote(c,R));
-    uSigmaSet := toList set uSigma;
+    uSigmaSet := unique uSigma;
     uSigmaMult := apply(uSigmaSet, u -> number(uSigma, w -> u==w));
     if opts#Verbosity>0 then << "the u(sigma) are " << uSigmaSet <<  " with multiplicities " << uSigmaMult << endl;
     par := parliament tvb;

@@ -133,7 +133,7 @@ doc ///
       containing elements of ground set as one column matrices
   Consequences
     Item
-      The result of @TT "groundSet"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "groundSet"@ will be stored as a cacheValue in
       @TT "E.cache#groundSet"@. It will be used by other methods.
   Description
     Text
@@ -178,7 +178,7 @@ doc ///
       @TO Polyhedron@
   Consequences
     Item
-      The result of @TT "parliament"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "parliament"@ will be stored as a cacheValue in
       @TT "E.cache#parliament"@. It will be used by other methods.
   Description
     Text
@@ -263,7 +263,7 @@ doc ///
       whose keys are maximal cones and the value of a key is a @TO matrix@
   Consequences
     Item
-      The result of @TT "compatibleBases"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "compatibleBases"@ will be stored as a cacheValue in
       @TT "E.cache#compatibleBases"@. It will be used by other methods.
   Description
     Text
@@ -301,13 +301,13 @@ doc ///
       matrices
   Consequences
     Item
-      The result of @TT "toricChernCharacter"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "toricChernCharacter"@ will be stored as a cacheValue in
       @TT "E.cache#toricChernCharacter"@. @BR{}@
       As a side product, this method checks whether the sheaf given is locally free
-      this will be stored as a @TT cacheValue@ in @TT "E.cache#isLF"@. This value is
+      this will be stored as a cacheValue in @TT "E.cache#isLF"@. This value is
       returned by the method @TO "isLocallyFree"@. @BR{}@
       Additionally, @TT "toricChernCharacter"@ determines the Cartier index, which will
-      be stored as a @TT cacheValue@ in @TT "E.cache#cartierInd"@. This value is
+      be stored as a cacheValue in @TT "E.cache#cartierInd"@. This value is
       returned by the method @TO "cartierInd"@.
   Description
     Text
@@ -346,7 +346,7 @@ doc ///
       true if the reflexive sheaf is locally Weil, false otherwise
   Consequences
     Item
-      The result of @TT "isLocallyWeil"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "isLocallyWeil"@ will be stored as a cacheValue in
       @TT "E.cache#isLW"@.
   Description
     Text
@@ -391,7 +391,7 @@ doc ///
       true if the reflexive sheaf is locally free, false otherwise
   Consequences
     Item
-      The result of @TT "isLocallyFree"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "isLocallyFree"@ will be stored as a cacheValue in
       @TT "E.cache#isLF"@.
   Description
     Text
@@ -440,7 +440,7 @@ doc ///
       Cartier index of E
   Consequences
     Item
-      The result of @TT "cartierInd"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "cartierInd"@ will be stored as a cacheValue in
       @TT "E.cache#cartierInd"@.
   Description
     Text
@@ -486,7 +486,7 @@ doc ///
   Consequences
     Item
       The result of @TT "graphToricChernCharacter"@ will be stored as a
-      @TT cacheValue@ in @TT "E.cache#graphToricChernCharacter"@. It will be used by
+      cacheValue in @TT "E.cache#graphToricChernCharacter"@. It will be used by
       other methods.
   Description
     Text
@@ -528,7 +528,7 @@ doc ///
     b : Boolean
   Consequences
     Item
-      The result of @TT "separatesJets"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "separatesJets"@ will be stored as a cacheValue in
       @TT "E.cache#separatesJets"@. It will be used by other methods.
   Description
     Text
@@ -589,7 +589,7 @@ doc ///
     b : Boolean
   Consequences
     Item
-      The result of @TT "restrictToInvCurves"@ will be stored as a @TT cacheValue@ in
+      The result of @TT "restrictToInvCurves"@ will be stored as a cacheValue in
       @TT "E.cache#restrictionsToInvCurves"@. It will be used by other methods.
   Description
     Text

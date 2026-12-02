@@ -383,7 +383,7 @@ separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => {Verbosity => 0} >> opts 
     if opts#Verbosity>0 then << "for the maximal cone sigma " << sigmaMat << endl;
     R := ring tvb;
     uSigma := apply((toricChernCharacter tvb)#sigmaMat, c -> promote(c,R));
-    uSigmaSet := toList set uSigma;
+    uSigmaSet := unique uSigma;
     uSigmaMult := apply(uSigmaSet, u -> number(uSigma, w -> u==w));
     if opts#Verbosity>0 then << "the u(sigma) are " << uSigmaSet <<  " with multiplicities " << uSigmaMult << endl;
     par := parliament tvb;

@@ -13,6 +13,9 @@ newPackage("ToricVectorBundles2",
         {Name => "Mayo Mayo Garcia",
          HomePage => "https://warwick.ac.uk/fac/sci/maths/people/staff/garcia/",
          Email => "mayo.mayo-garcia@warwick.ac.uk"},
+	{Name => "Andreas Hochenegger",
+	 HomePage => "https://www.geometry-algebra.polimi.it/hochenegger/",
+	 Email => "andreas.hochenegger@polimi.it"},
         {Name => "Nathan Ilten",
          HomePage => "https://www.sfu.ca/~nilten/",
          Email => "nilten@sfu.ca"},
@@ -107,7 +110,7 @@ export {
     "parliament",
     "compatibleBases",
     "isLocallyWeil",
-    --"cartierInd",
+    "cartierInd",
     "toricChernCharacter",
     "graphToricChernCharacter",
     "separatesJets",
@@ -127,7 +130,9 @@ export {
     "pp1ProductFan", 
     "projectiveSpaceFan",
     "raySortOfFan",
-    "customConeSort"
+    "customConeSort",
+    -- Options
+    "certified"
     }
 
 protect cech
@@ -1416,7 +1421,7 @@ load "Positivity.m2"
 
 load "ToricVectorBundlesDocumentation.m2"
 load "KaneyamaDocumentation.m2"
---load "PositivityDocumentation.m2"
+load "PositivityDocumentation.m2"
 
 -------------------------------------------
 -- TESTS

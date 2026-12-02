@@ -189,10 +189,9 @@ doc ///
       p = parliament E
       applyValues(p, vertices)
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       apply(values parliament L, vertices)
     Text
       If the toric variety is two-dimensional, then the result can be visualised
@@ -317,7 +316,7 @@ doc ///
 
       @TT "toricChernCharacter"@ calls internally the method @TO compatibleBases@.
     Example
-      E = tangentBundle toricProjectiveSpace2
+      E = tangentBundle toricProjectiveSpace 2
       toricChernCharacter E
   Caveat
     This method works for a toric reflexive sheaf which is locally Weil (see
@@ -361,11 +360,11 @@ doc ///
       @TT "isLocallyWeil"@ calls internally the method @TO compatibleBases@, if all the
       bases have as many elements as the rank of the sheaf, then it is locally Weil.
     Example
-      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
+      A3 = affineSpace 3
       filtMat = apply( { {{1,0,0},{0,1,0},{0,0,1}}, {{0,1,0},{1,0,0},{0,0,1}}, {{1,1,0},{1,0,0},{0,0,1}} }, matrix);
-      filtStep = apply( { {{0,1,1}}, {{0,1,1}}, {{0,1,1}} }, matrix);
-      E = toricVectorBundle (3,A3,filtMat,filtStep);
-      details E
+      filtStep = { {1,0,0}, {1,0,0}, {1,0,0} };
+      E = toricVectorBundle (A3,filtMat,filtStep);
+      filtrations E
       isLocallyWeil E
       compatibleBases E
   Caveat
@@ -404,17 +403,16 @@ doc ///
       @TT "isLocallyFree"@ calls internally the methods @TO isLocallyWeil@ and
       @TO toricChernCharacter@.
     Example
-      A3 = fan coneFromVData matrix {{1,0,0},{0,1,0},{0,0,1}};
-      filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{1,0}} }, matrix);
-      filtStep = apply( { {{0,1}}, {{0,1}}, {{0,1}} }, matrix);
-      E = toricVectorBundle (2,A3,filtMat,filtStep);
-      details E
+      A3 = affineSpace 3;
+      filtMat = apply( { {{1,0},{0,1}}, {{0,1},{1,0}}, {{1,1},{0,1}} }, matrix);
+      filtStep = { {0,1}, {0,1}, {0,1} };
+      E = toricVectorBundle (A3,filtMat,filtStep);
+      filtrations E
       isLocallyFree E
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       isLocallyWeil L
       toricChernCharacter L
       isLocallyFree L
@@ -455,13 +453,12 @@ doc ///
 
       @TT "cartierInd"@ calls internally the method @TO toricChernCharacter@.
     Example
-      P112 = ccRefinement transpose matrix {{1,0},{0,1},{-1,-2}};
-      D = {1,0,0};
-      L = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( D, i-> matrix{{-i}}));
-      details L
+      P112 = weightedProjectiveSpace {1,1,2};
+      L = lineBundle( P112_0 );
+      filtrations L
       cI = cartierInd L
       isLocallyFree L
-      L2 = toricVectorBundle(1, P112, toList(3: matrix{{1_QQ}}), apply( cI*D, i-> matrix{{-i}}));
+      L2 = lineBundle( cI*P112_0 );
       isLocallyFree L2
   Caveat
     This method works for a toric reflexive sheaf, which is locally Weil (see
@@ -500,7 +497,7 @@ doc ///
       @TT "graphToricChernCharacter"@ calls internally the method
       @TO toricChernCharacter@.
     Example
-      E = tangentBundle toricProjectiveSpace 2)
+      E = tangentBundle toricProjectiveSpace 2
       c = toricChernCharacter E
       g = graphToricChernCharacter E
   SeeAlso
@@ -654,7 +651,7 @@ doc ///
     Example
       T = tangentBundle toricProjectiveSpace 2
       E = T ** (dual T)
-      details E
+      filtrations E
       toricChernCharacter E
     Text
       Note that the filtration steps of E are neither ascending nor descending. The
@@ -663,7 +660,7 @@ doc ///
       toric Chern character.
     Example
       F = wellformedBundleFiltrations E
-      details F
+      filtrations F
       toricChernCharacter F
     Text
       By passing to ascending filtration steps, the result becomes correct.

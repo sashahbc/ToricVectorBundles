@@ -1308,14 +1308,14 @@ net ToricVectorBundle := E -> (
     )
 
 -------------------------------------------
-load "ToricVectorBundles/Kaneyama.m2"
-load "ToricVectorBundles/Positivity.m2"
+load "Kaneyama.m2"
+load "Positivity.m2"
 -------------------------------------------
 -- DOCUMENTATION
 -------------------------------------------
-load "ToricVectorBundles/BundlesDocumentation.m2"
-load "ToricVectorBundles/KaneyamaDocumentation.m2"
-load "ToricVectorBundles/PositivityDocumentation.m2"
+load "ToricVectorBundlesDocumentation.m2"
+load "KaneyamaDocumentation.m2"
+load "PositivityDocumentation.m2"
 -------------------------------------------
 -- TESTS
 -------------------------------------------

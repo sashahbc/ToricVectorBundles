@@ -82,7 +82,6 @@ export {
     -- Getters
     "filtrationMatrices",
     "filtrationJumps",
-    "strata",
     -- Operations
     "areIsomorphic",
     "chooseBasis",
@@ -195,7 +194,7 @@ chooseBasis (Matrix, List) := (M,jumps) -> (
     {currentspan_{1..r}, newJ}
     )
 
-prune ToricVectorBundle := ToricVectorBundle => o -> E -> E.cache.minimalPresentation ??= (
+prune ToricVectorBundle := ToricVectorBundle => opts -> E -> E.cache.minimalPresentation ??= (
     R := rays E;
     D := details E;
     idFibre := (filtrationMatrices E)_0;
@@ -269,7 +268,7 @@ filtrationJumps ToricVectorBundle := E -> (E.filtrationJumps)
 filtrationJumps (ToricVectorBundle, List) := (E,p) -> (
     j:= position(rays E, c -> c == p);
     (E.filtrationJumps)_j
-)
+    )
 
 filtrationMatrices = method()
 filtrationMatrices ToricVectorBundle := E -> (E.filtrationMatrices)
@@ -277,7 +276,7 @@ filtrationMatrices ToricVectorBundle := E -> (E.filtrationMatrices)
 filtrationMatrices(ToricVectorBundle, List) := (E,p) -> (
     j:= position(rays E, c -> c == p);
     (E.filtrationMatrices)_j
-)
+    )
 
 details = method()
 details ToricVectorBundle := tvb ->( 
@@ -285,7 +284,7 @@ details ToricVectorBundle := tvb ->(
     filts := filtrationMatrices tvb;
     jumps := filtrationJumps tvb;
     hashTable for i to #raysX -1 list(raysX_i => {filts_i, jumps_i})
-)
+    )
 
 filteredPiece = method()
 filteredPiece (ToricVectorBundle, List, ZZ) := (E, p, i) ->(
@@ -293,7 +292,7 @@ filteredPiece (ToricVectorBundle, List, ZZ) := (E, p, i) ->(
     jumpE:= dataE_1;
     inds:= select(numColumns dataE_0, n -> (i <= jumpE_n));
     (dataE_0)_inds
-)
+    )
 
 ----------------------------------------------------------------------------
 -- OPERATIONS ON TORIC VECTOR BUNDLES
@@ -433,8 +432,11 @@ areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => opts -> (T1,T2
                 T1.cache.isomorphism#T2 = map(T2,T1,matrix {});
                 return true
                 );
+            -- here we hope that the ground sets are ordered naturally.
+            -- if certified => true, then instead we take all permutations of the groundsets.
             perms := if opts.certified then permutations numColumns g1 else {toList (0..numColumns g1)};
-            -- attempt to find the isomorphism between them.
+            -- the idea is just to try selecting a basis from the ground set,
+            -- and try the change of basis map.
             for p in perms do (
                 for S1 in subsets(numColumns g1, rank T1) do (
                     for S2 in subsets(numColumns g2, rank T1) do (
@@ -718,14 +720,13 @@ isGeneral ToricVectorBundle :=  E -> (
 randomDeformation = method()
 randomDeformation ToricVectorBundle := tvb -> (
     k := rank tvb;
-    R:= ring tvb;
+    R:= ring tvb;    
     -- Change the matrices in the filtration and preserve the jumps
     newMatrices := apply(filtrationMatrices tvb, M -> (
-        (nr,nc ):=(numRows M, numColumns M);
-
-            A := random(R^nr, R^nc);
-            while rank A =!= k do (A = random(R^nr, R^nc));
-            A
+            nc := numColumns M;
+            A := random(R^nc, R^nc);
+            while rank A != nc do A = random(R^nc, R^nc);
+            M * A
             )
         );
     toricVectorBundle(variety tvb, newMatrices, filtrationJumps tvb)
@@ -2214,7 +2215,7 @@ assert(
 
 c = toricChernCharacter V;
 assert(
-  set apply(values c, l -> set entries transpose fold(l, (i,j) -> i|j)) ===
+  set apply(values c, l -> set entries transpose matrix {l}) ===
   set { set {{1,0},{1,-1}},
         set {{-1,1},{0,1}},
         set {{-1,0},{0,-1}} } );
@@ -2402,8 +2403,17 @@ r = 2 + random 4
 F = toricProjectiveSpace 1 ** hirzebruchSurface r
 E = randomDeformation tangentBundle F
 while not isLocallyWeil E do (    
-    E = randomDeformation(tangentBundle F,4)
+    E = randomDeformation(tangentBundle F)
     )
+-*
+E = exteriorPower(2,E)
+T = toricChernCharacter E
+assert(satisfiesCompatibility E)
+espaces = E.cache.eigenspaceDecompositions
+
+L1 = for m in keys T list sort entries espaces#m_1
+L2 = for m in keys T list sort entries matrix {T#m}
+*-
 
 gs = groundSet E
 p = parliament E;
@@ -2416,7 +2426,7 @@ degs = unique degrees HH^0 E
 assert( set par === set degs )
 -*
 cList  = apply(values c, l-> fold(l,(i,j)->i|j))
- wList = findWeights E
+wList = findWeights E
 
 assert( #cList == #wList )
 
@@ -2700,13 +2710,14 @@ T1 == prune T2
 satisfiesCompatibility := E -> (
     D := details E;
     R := rays E;
-    decomps := for m in max variety E list (
+    G := apply(groundSet E, v -> sub(v, ring E));
+    decomps := hashTable for m in max variety E list (
         -- first we'll find the torus weights that pair with the range
         -- of the filtration for each ray. i.e. we make the hyperplane
         -- inequalities minj \leq <u, p> \leq maxj for each p in R_m.
         (M,a) := toSequence transpose for p in R_m list (
-            minj := min (D#p)_1;
-            maxj := max (D#p)_1;
+            minj := min D#p_1;
+            maxj := max D#p_1;
             {{matrix{-p,p}}, {matrix{{-minj},{maxj}}}}
             );
         -- if X is smooth then this will always be bounded and contain
@@ -2717,20 +2728,15 @@ satisfiesCompatibility := E -> (
         H := hashTable for p in R_m list p => (
             hashTable for j in unique (D#p)_1 list j => select(L, l -> ((matrix {p}) * l)_0 == j)
             );
-        Dm := flatten for p in R_m list for c to numColumns (D#p)_0 - 1 list {matrix (D#p)_0_c, (D#p)_1_c, p};
-        -- applying unique to the first element in each pair.
-        Dm = Dm_(for v in unique (transpose Dm)_0 list position(Dm, p -> p_0 == v));
-        chardata := for triple in Dm list (
-            (v,j,p) := toSequence triple;
-            -- for each ray p' not equal to p, we find the index j' where v intersects the filtration
-            -- of p' and take the set of characters H#p#j'.
-            -- along the way, record the visited indices j'.
+        p := R_m_0;
+        chardata := for v in G list (
+            j := first select(rsort unique D#p_1, j -> intersect(image v, image filteredPiece(E,p,j)) != 0);
             visitedj := {j};
             if not H#p#?j then continue;
             filtindices := {{p, j}};
             filtindices = (filtindices | for p' in delete(p, R_m) list (
                     j' := {};
-                    for k in rsort unique (D#p')_1 do (
+                    for k in rsort unique D#p'_1 do (
                         if intersect(image filteredPiece(E,p',k), image v) != 0 then (j' = k; break) else continue
                         );
                     if not H#p'#?j' then {} else (visitedj = visitedj | {j'}; {p', j'})
@@ -2745,13 +2751,14 @@ satisfiesCompatibility := E -> (
         jumpindices := sort unique flatten for p in R_m list (D#p)_1;
         candidateDecomps := for S in subsets(chardata, rank E) list (
             if (sort unique flatten for c in S list c_2) != jumpindices then continue
+            else if #(transpose S)_0 != #unique (transpose S)_0 then continue
             else (
-                for c in S list {c_0, c_1}
+                apply(transpose for c in S list {c_0, c_1}, MM -> matrix {MM})
                 )
             );
         decomp := {};
-        for c in candidateDecomps list (
-            (toruswts, fibrebasis) := toSequence apply(transpose c, MM -> matrix {MM});
+        for c in candidateDecomps do (
+            (toruswts, fibrebasis) := (c_0,c_1);
             -- now check if it works.
             if all (for p in R_m list (
                     chardotprods := flatten entries (matrix {p} * toruswts);
@@ -2763,11 +2770,11 @@ satisfiesCompatibility := E -> (
                             )
                         ) then true else false
                     )
-                ) then (decomp = {toruswts, fibrebasis}; break)
+                ) then (decomp = {fibrebasis, toruswts}; break)
             );
-        decomp
+        matrix R_m => decomp
         );
-    if any(decomps, d -> d == {}) then false else (E.cache.eigenspaceDecompositions = decomps; true)
+    if any(values decomps, d -> d == {}) then false else (E.cache.eigenspaceDecompositions = decomps; true)
     )
 
 cokernel (ToricVectorBundleMap) := f ->(

@@ -756,4 +756,108 @@ cechComplex (ZZ,ToricVectorBundleKaneyama,Matrix) := (k,tvb,u) -> (
     tvb.cache.cech#(k,u)
     )
 
+---------------------------------------
+-- HELPERS
+---------------------------------------
+-- We store some archived code that René wrote.
+cartierIndex = method()
+cartierIndex (List,Fan) := (L,F) -> (
+     rl := raySortOfFan F;
+     -- Checking for input errors
+     if #L != #rl then error("The number of weights has to equal the number of rays.");
+     n := ambDim F;
+     -- Checking for further errors and assigning the weights to the rays
+     L = hashTable apply(#rl, i -> (if class L#i =!= ZZ then error("The weights have to be in ZZ."); rl#i => L#i));
+     -- Keeping track of the lowest common multiple of denominators of the degrees,
+     -- to check whether the divisor itself is Cartier or which multiple
+     denom := 1;
+     -- Computing the degree vector for every top dimensional cone
+     Frays := rays F;
+     scan(sort maxCones F, C -> (
+	       rC := Frays_C;
+	       -- Taking the first n x n submatrix
+	       rC1 := rC_{0..n-1};
+	       -- Setting up the solution vector by composing the corresponding weights
+	       v := matrix apply(n, i -> (c := rC1_{i}; {-(L#c)}));
+	       -- Computing the degree vector
+	       w := vertices polyhedronFromHData(matrix {toList(n:0)},matrix {{0}},transpose rC1,v);
+	       -- Checking if w also fulfils the equations given by the remaining rays
+	       if numColumns rC != n then (
+		    v = v || matrix apply(toList(n..(numColumns rC)-1), i -> {-(L#(rC_{i}))});
+	            if (transpose rC)*w - v != 0 then error("The weights do not define a Cartier divisor."));
+	       -- Check if w is QQ-Cartier
+	       scan(flatten entries w, e -> denom = lcm(denominator e ,denom))));
+     denom)
+
+
+
+raySort = value Polyhedra#"private dictionary"#"raySort"
+raySortOfFan = (fan) -> (
+    r := rays fan;
+    raySort for i from 0 to numColumns r - 1 list r_{i}
+    )
+
+-- PURPOSE : Checking for a matrix if it is over ZZ or QQ and returning an error if not
+--   INPUT : '(M,msg)',  where 'M' is a matrix and 'msg' is the name of the object 'M' describes
+--  OUTPUT : The matrix promoted to QQ if it was over ZZ or QQ, otherwise an error
+chkZZQQ = (M,msg) -> (
+     R := ring M;
+     if R =!= ZZ and R =!= QQ then error("expected matrix of ",msg," to be over ZZ or QQ");
+     promote(M,QQ));
+
+
+-- PURPOSE : Constructing the fan of projective n-space
+generateRandomMatrix = method(TypicalValue => Matrix)
+
+--   INPUT : '(m,n,h)',  where 'm' and 'n' are strictly positive integers and 'h' is an integer
+--  OUTPUT : An 'm' by 'n' matrix with random entries between 0 and 'h'
+generateRandomMatrix (ZZ,ZZ,ZZ) := (m,n,h) -> matrix apply(m, i -> apply(n, j -> random h+1))
+
+--   INPUT : '(m,n,l,h)',  where 'm' and 'n' are strictly positive integers and 'l' 'h' are integers 
+--     	    	      	   of which 'l' is the smaller one
+--  OUTPUT : An 'm' by 'n' matrix with random entries between 0 and 'h'
+generateRandomMatrix (ZZ,ZZ,ZZ,ZZ) := (m,n,l,h) -> matrix apply(m, i -> apply(n, j -> random(l,h)))
+
+
+-- PURPOSE : Computing the intersection of the images of two matrices
+--   INPUT : '(M,N)', two matrices with the same target
+--  OUTPUT : a matrix with the minimal generators of the intersection
+intersectMatrices = (M,N) -> (
+     m := numColumns M;
+     N = gens ker(M | N);
+     N = N^{0..m-1};
+     gens trim image(M*N));
+
+  
+-- PURPOSE : Solving the system R*X=F
+--   INPUT : '(R,F)',  two matrices over ZZ
+--  OUTPUT : a matrix of QQ solutions
+systemSolver = (R,F) -> (
+     (R1,Lmatrix,Rmatrix) := smithNormalForm lift(R,ZZ);
+     F1 := entries(Lmatrix * F);
+     Rmatrix * (matrix apply(numRows R1, i -> F1#i / R1_(i,i)) || map(QQ^(numColumns R1 - numRows R1),QQ^(#F1#0),0)))
+
+-- PURPOSE : Constructing the fan of projective n-space
+--   INPUT : 'n',  a strictly positive integer
+--  OUTPUT : The fan of projective n-space
+projectiveSpaceFan = method(TypicalValue => Fan)
+projectiveSpaceFan ZZ := n -> (
+     if n < 1 then error("The dimension has to be strictly positive.");
+     normalFan convexHull (map(ZZ^n,ZZ^n,1)|map(ZZ^n,ZZ^1,0)))
+
+
+-- PURPOSE : Constructing the fan of the product of n projective 1-spaces
+--   INPUT : 'n',  a strictly positive integer
+--  OUTPUT : The fan of the product of n projective 1-spaces
+pp1ProductFan = method(TypicalValue => Fan)
+pp1ProductFan ZZ := n -> (
+     if n < 1 then error("The number of PP^1's has to be strictly positive.");
+     normalFan hypercube n)
+
+
+-- PURPOSE : Constructing the fan of the Hirzebruch n-surface
+--   INPUT : 'n',  a positive integer
+--  OUTPUT : The fan of the Hirzebruch n-surface
+hirzebruchFan = method(TypicalValue => Fan)
+hirzebruchFan ZZ := n -> hirzebruch n
 

@@ -141,10 +141,9 @@ protect eigenspaceDecompositions
 protect ambRank
 protect certified
 
----------------------------------------------------------------------------
--- MAIN TYPE
----------------------------------------------------------------------------
-
+-------------------------------------------
+-- CODE
+-------------------------------------------
 ToricVectorBundle = new Type of HashTable
 ToricVectorBundle.synonym = "vector bundle on a toric variety using Klyachko's description"
 globalAssignment ToricVectorBundle
@@ -266,6 +265,7 @@ fan ToricVectorBundle := E -> fan E.variety
 rank ToricVectorBundle := E ->(E.rank)
 ring ToricVectorBundle := E -> coefficientRing ring variety E
 rays ToricVectorBundle := {} >> o -> E -> rays variety E
+max ToricVectorBundle := {} >> o -> E -> max variety E
 
 filtrationJumps = method()
 filtrationJumps ToricVectorBundle := E -> (E.filtrationJumps)
@@ -410,76 +410,19 @@ symmetricPower (ZZ, ToricVectorBundle) := (l, TVB) -> (
         )
     )
 
-ToricVectorBundle == ToricVectorBundle := (T1,T2) -> areIsomorphic(T1,T2)
-areIsomorphic = method(Options => {certified => false})
-areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => opts -> (T1,T2) -> (    
-    -- First, check that the bundles have same rank, base variety, and filtration jumps.
-    jumps := rsort unique flatten filtrationJumps T1;
-    jumps' := rsort unique flatten filtrationJumps T2;
-    if not ( (rank T1 == rank T2) and (variety T1 === variety T2) and (jumps == jumps') ) then return false;
-    -- Check the cache, and if it's empty, populate it.
-    if not T1.cache.?isomorphism then (
-        T1.cache.isomorphism = new MutableHashTable;
-        );
-    if not T2.cache.?isomorphism then (
-        T2.cache.isomorphism = new MutableHashTable;
-        );
-    -- if it's non-empty, look for T2 as target.
-    if T1.cache.isomorphism#?T2 then return true;
-    if not T1.cache.isomorphism#?T2 then (
-        -- compute the ground sets of both.
-        g1 := sub(matrix {groundSet T1}, ring T1);
-        g2 := sub(matrix {groundSet T2}, ring T2);
-        if numColumns g1 == numColumns g2 then (
-            -- edge case for the zero bundle.
-            if numColumns g1 == 0 then (
-                T1.cache.isomorphism#T2 = map(T1,T2,matrix {});
-                T1.cache.isomorphism#T2 = map(T2,T1,matrix {});
-                return true
-                );
-            -- here we hope that the ground sets are ordered naturally.
-            -- if certified => true, then instead we take all permutations of the groundsets.
-            perms := if opts.certified then permutations numColumns g1 else {toList (0..numColumns g1)};
-            -- the idea is just to try selecting a basis from the ground set,
-            -- and try the change of basis map.
-            for p in perms do (
-                for S1 in subsets(numColumns g1, rank T1) do (
-                    for S2 in subsets(numColumns g2, rank T1) do (
-                        basis1 := g1_(p_S1);
-                        basis2 := g2_(p_S2);
-                        N := solve(transpose basis1, transpose basis2);
-                        if N =!= null then (
-                            f := map(T2, T1, transpose N);
-                            -- if this one is well defined and bijective, then it's our guy.
-                            if isWellDefined f and isInjective f and isSurjective f then (
-                                T1.cache.isomorphism#T2 = f;
-                                Ninv := solve(transpose basis2, transpose basis1);
-                                T2.cache.isomorphism#T1 = map(T1, T2, transpose Ninv);
-                                return true
-                                )
-                            )
-                        )
-                    )
-                )
+randomDeformation = method()
+randomDeformation ToricVectorBundle := tvb -> (
+    k := rank tvb;
+    R:= ring tvb;    
+    -- Change the matrices in the filtration and preserve the jumps
+    newMatrices := apply(filtrationMatrices tvb, M -> (
+            nc := numColumns M;
+            A := random(R^nc, R^nc);
+            while rank A != nc do A = random(R^nc, R^nc);
+            M * A
             )
         );
-    false
-    )
-
-isomorphism (ToricVectorBundle,ToricVectorBundle) := o -> (T1,T2) -> (
-    if not areIsomorphic(T1,T2) then error("The bundles are not isomorphic");
-    T1.cache.isomorphism#T2
-    )
-
-isTwistOf = method()
-isTwistOf (ToricVectorBundle, ToricVectorBundle) := (E1, E2) -> (
-    if (variety E1) =!= (variety E2) then return false;
-    X := variety E1;
-    -- For each ray, take the smallest filtered piece of E1 and place it in the position of the
-    -- smallest filtered piece of E2. Then check if the resulting bundle is isomorphic to E2.
-    (j1,j2) := ((filtrationJumps E1)/min, (filtrationJumps E2)/min);
-    D := toricDivisor(j2 - j1, X);
-    areIsomorphic(E1 ** lineBundle D, E2)
+    toricVectorBundle(variety tvb, newMatrices, filtrationJumps tvb)
     )
 
 -------------------------------------------------------------------------------------
@@ -702,7 +645,7 @@ isGeneral ToricVectorBundle :=  E -> (
     R := ring E;
     fJumps := filtrationJumps E;
     E.cache.isGeneral = true;
-    -- Get a list for each ray of the posible filtered pieces
+    -- Get a list for each ray of the possible filtered pieces
     allPieces := apply(#raysX, p -> apply( unique (fJumps_p), i -> image filteredPiece(E, raysX_p, i) ) );
     -- For a maximal cone, we perform a recursive check: 
     -- the input is a list of as many list as rays the cone had of vector spaces that we have to compare
@@ -722,24 +665,9 @@ isGeneral ToricVectorBundle :=  E -> (
     E.cache.isGeneral
     )
 
-randomDeformation = method()
-randomDeformation ToricVectorBundle := tvb -> (
-    k := rank tvb;
-    R:= ring tvb;    
-    -- Change the matrices in the filtration and preserve the jumps
-    newMatrices := apply(filtrationMatrices tvb, M -> (
-            nc := numColumns M;
-            A := random(R^nc, R^nc);
-            while rank A != nc do A = random(R^nc, R^nc);
-            M * A
-            )
-        );
-    toricVectorBundle(variety tvb, newMatrices, filtrationJumps tvb)
-    )
-
---------------------------------------
+---------------------------------------
 -- MAPS
---------------------------------------
+---------------------------------------
 
 ToricVectorBundleMap = new Type of HashTable
 ToricVectorBundleMap.synonym = "map of toric vector bundles on a fixed toric variety"
@@ -873,6 +801,80 @@ isSurjective ToricVectorBundleMap := f -> (
     true
     )
 
+isIsomorphism ToricVectorBundleMap := f -> isWellDefined f and isInjective f and isSurjective f
+
+ToricVectorBundle == ToricVectorBundle := (T1,T2) -> areIsomorphic(T1,T2)
+areIsomorphic = method(Options => {certified => false})
+areIsomorphic (ToricVectorBundle,ToricVectorBundle) := Boolean => opts -> (T1,T2) -> (    
+    -- First, check that the bundles have same rank, base variety, and filtration jumps.
+    jumps := rsort unique flatten filtrationJumps T1;
+    jumps' := rsort unique flatten filtrationJumps T2;
+    if not ( (rank T1 == rank T2) and (variety T1 === variety T2) and (jumps == jumps') ) then return false;
+    -- Check the cache, and if it's empty, populate it.
+    if not T1.cache.?isomorphism then (
+        T1.cache.isomorphism = new MutableHashTable;
+        );
+    if not T2.cache.?isomorphism then (
+        T2.cache.isomorphism = new MutableHashTable;
+        );
+    -- if it's non-empty, look for T2 as target.
+    if T1.cache.isomorphism#?T2 then return true;
+    if not T1.cache.isomorphism#?T2 then (
+        -- compute the ground sets of both.
+        g1 := sub(matrix {groundSet T1}, ring T1);
+        g2 := sub(matrix {groundSet T2}, ring T2);
+        if numColumns g1 == numColumns g2 then (
+            -- edge case for the zero bundle.
+            if numColumns g1 == 0 then (
+                T1.cache.isomorphism#T2 = map(T1,T2,matrix {});
+                T1.cache.isomorphism#T2 = map(T2,T1,matrix {});
+                return true
+                );
+            -- here we hope that the ground sets are ordered naturally.
+            -- if certified => true, then instead we take all permutations of the groundsets.
+            perms := if opts.certified then permutations numColumns g1 else {toList (0..numColumns g1)};
+            -- the idea is just to try selecting a basis from the ground set,
+            -- and try the change of basis map.
+            for p in perms do (
+                for S1 in subsets(numColumns g1, rank T1) do (
+                    for S2 in subsets(numColumns g2, rank T1) do (
+                        basis1 := g1_(p_S1);
+                        basis2 := g2_(p_S2);
+                        N := solve(transpose basis1, transpose basis2);
+                        if N =!= null then (
+                            f := map(T2, T1, transpose N);
+                            -- if this one is well defined and bijective, then it's our guy.
+                            if isIsomorphism f then (
+                                T1.cache.isomorphism#T2 = f;
+                                Ninv := solve(transpose basis2, transpose basis1);
+                                T2.cache.isomorphism#T1 = map(T1, T2, transpose Ninv);
+                                return true
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        );
+    false
+    )
+
+isomorphism (ToricVectorBundle,ToricVectorBundle) := o -> (T1,T2) -> (
+    if not areIsomorphic(T1,T2) then error("The bundles are not isomorphic");
+    T1.cache.isomorphism#T2
+    )
+
+isTwistOf = method()
+isTwistOf (ToricVectorBundle, ToricVectorBundle) := (E1, E2) -> (
+    if (variety E1) =!= (variety E2) then return false;
+    X := variety E1;
+    -- For each ray, take the smallest filtered piece of E1 and place it in the position of the
+    -- smallest filtered piece of E2. Then check if the resulting bundle is isomorphic to E2.
+    (j1,j2) := ((filtrationJumps E1)/min, (filtrationJumps E2)/min);
+    D := toricDivisor(j2 - j1, X);
+    areIsomorphic(E1 ** lineBundle D, E2)
+    )
+
 image ToricVectorBundleMap := f ->(
     if not isWellDefined f then error("The map is not well defined");
     M := matrix f;
@@ -911,14 +913,14 @@ dual ToricVectorBundleMap := {} >> opts -> f -> map(dual source f, dual target f
 cokernel ToricVectorBundleMap := {} >> opts -> f ->(
     if not isWellDefined f then error("The map is not well defined");
     dual kernel dual f
-)
+    )
 ToricVectorBundleMap ++ ToricVectorBundleMap := (tvbmap1,tvbmap2) -> (
     map(tvbmap1.target ++ tvbmap2.target, tvbmap1.source ++ tvbmap2.source, tvbmap1.map ++ tvbmap2.map)
-)
+    )
 
 ToricVectorBundleMap ** ToricVectorBundleMap := (tvbmap1,tvbmap2) -> (
     map(tvbmap1.target ** tvbmap2.target, tvbmap1.source ** tvbmap2.source, tvbmap1.map ** tvbmap2.map)
-)
+    )
 
 ---------------------------------------
 -- WEIL DECORATIONS
@@ -1204,109 +1206,6 @@ customConeSort List := L -> (
 	L = apply(L, l -> (rays l, linealitySpace l));
 	L
 )
-
-
--- We store some archived code that René wrote.
-cartierIndex = method()
-cartierIndex (List,Fan) := (L,F) -> (
-     rl := raySortOfFan F;
-     -- Checking for input errors
-     if #L != #rl then error("The number of weights has to equal the number of rays.");
-     n := ambDim F;
-     -- Checking for further errors and assigning the weights to the rays
-     L = hashTable apply(#rl, i -> (if class L#i =!= ZZ then error("The weights have to be in ZZ."); rl#i => L#i));
-     -- Keeping track of the lowest common multiple of denominators of the degrees,
-     -- to check whether the divisor itself is Cartier or which multiple
-     denom := 1;
-     -- Computing the degree vector for every top dimensional cone
-     Frays := rays F;
-     scan(sort maxCones F, C -> (
-	       rC := Frays_C;
-	       -- Taking the first n x n submatrix
-	       rC1 := rC_{0..n-1};
-	       -- Setting up the solution vector by composing the corresponding weights
-	       v := matrix apply(n, i -> (c := rC1_{i}; {-(L#c)}));
-	       -- Computing the degree vector
-	       w := vertices polyhedronFromHData(matrix {toList(n:0)},matrix {{0}},transpose rC1,v);
-	       -- Checking if w also fulfils the equations given by the remaining rays
-	       if numColumns rC != n then (
-		    v = v || matrix apply(toList(n..(numColumns rC)-1), i -> {-(L#(rC_{i}))});
-	            if (transpose rC)*w - v != 0 then error("The weights do not define a Cartier divisor."));
-	       -- Check if w is QQ-Cartier
-	       scan(flatten entries w, e -> denom = lcm(denominator e ,denom))));
-     denom)
-
-
-
-raySort = value Polyhedra#"private dictionary"#"raySort"
-raySortOfFan = (fan) -> (
-    r := rays fan;
-    raySort for i from 0 to numColumns r - 1 list r_{i}
-    )
-
--- PURPOSE : Checking for a matrix if it is over ZZ or QQ and returning an error if not
---   INPUT : '(M,msg)',  where 'M' is a matrix and 'msg' is the name of the object 'M' describes
---  OUTPUT : The matrix promoted to QQ if it was over ZZ or QQ, otherwise an error
-chkZZQQ = (M,msg) -> (
-     R := ring M;
-     if R =!= ZZ and R =!= QQ then error("expected matrix of ",msg," to be over ZZ or QQ");
-     promote(M,QQ));
-
-
--- PURPOSE : Constructing the fan of projective n-space
-generateRandomMatrix = method(TypicalValue => Matrix)
-
---   INPUT : '(m,n,h)',  where 'm' and 'n' are strictly positive integers and 'h' is an integer
---  OUTPUT : An 'm' by 'n' matrix with random entries between 0 and 'h'
-generateRandomMatrix (ZZ,ZZ,ZZ) := (m,n,h) -> matrix apply(m, i -> apply(n, j -> random h+1))
-
---   INPUT : '(m,n,l,h)',  where 'm' and 'n' are strictly positive integers and 'l' 'h' are integers 
---     	    	      	   of which 'l' is the smaller one
---  OUTPUT : An 'm' by 'n' matrix with random entries between 0 and 'h'
-generateRandomMatrix (ZZ,ZZ,ZZ,ZZ) := (m,n,l,h) -> matrix apply(m, i -> apply(n, j -> random(l,h)))
-
-
--- PURPOSE : Computing the intersection of the images of two matrices
---   INPUT : '(M,N)', two matrices with the same target
---  OUTPUT : a matrix with the minimal generators of the intersection
-intersectMatrices = (M,N) -> (
-     m := numColumns M;
-     N = gens ker(M | N);
-     N = N^{0..m-1};
-     gens trim image(M*N));
-
-  
--- PURPOSE : Solving the system R*X=F
---   INPUT : '(R,F)',  two matrices over ZZ
---  OUTPUT : a matrix of QQ solutions
-systemSolver = (R,F) -> (
-     (R1,Lmatrix,Rmatrix) := smithNormalForm lift(R,ZZ);
-     F1 := entries(Lmatrix * F);
-     Rmatrix * (matrix apply(numRows R1, i -> F1#i / R1_(i,i)) || map(QQ^(numColumns R1 - numRows R1),QQ^(#F1#0),0)))
-
--- PURPOSE : Constructing the fan of projective n-space
---   INPUT : 'n',  a strictly positive integer
---  OUTPUT : The fan of projective n-space
-projectiveSpaceFan = method(TypicalValue => Fan)
-projectiveSpaceFan ZZ := n -> (
-     if n < 1 then error("The dimension has to be strictly positive.");
-     normalFan convexHull (map(ZZ^n,ZZ^n,1)|map(ZZ^n,ZZ^1,0)))
-
-
--- PURPOSE : Constructing the fan of the product of n projective 1-spaces
---   INPUT : 'n',  a strictly positive integer
---  OUTPUT : The fan of the product of n projective 1-spaces
-pp1ProductFan = method(TypicalValue => Fan)
-pp1ProductFan ZZ := n -> (
-     if n < 1 then error("The number of PP^1's has to be strictly positive.");
-     normalFan hypercube n)
-
-
--- PURPOSE : Constructing the fan of the Hirzebruch n-surface
---   INPUT : 'n',  a positive integer
---  OUTPUT : The fan of the Hirzebruch n-surface
-hirzebruchFan = method(TypicalValue => Fan)
-hirzebruchFan ZZ := n -> hirzebruch n
  
 ---------------------------------------
 -- PRINTING BEHAVIOR
@@ -1328,7 +1227,7 @@ filtrations ToricVectorBundle := E -> (
     (rng, matTable) := ({},{});
     if E != trivialBundle(variety E, 0) then (
         -- this is the range where we want to print
-        rng = {(min flatten filtJumps)-1, (max flatten filtJumps)+2};
+        rng = {(min flatten filtJumps), (max flatten filtJumps)+2};
         -- put all of the matrices that appear there into a hash table indexed by rays.
         matTable = hashTable for p in rays E list p => (
             hashTable for i from rng_0 to rng_1 list i => filteredPiece(E,p,i)
@@ -1408,22 +1307,15 @@ net ToricVectorBundle := E -> (
     "ToricVectorBundle of rank " | net rank E | " on " | net variety E
     )
 
-
-
-
-
-load "Kaneyama.m2"
-load "Positivity.m2"
-
-
+-------------------------------------------
+load "ToricVectorBundles/Kaneyama.m2"
+load "ToricVectorBundles/Positivity.m2"
 -------------------------------------------
 -- DOCUMENTATION
 -------------------------------------------
-
-load "ToricVectorBundlesDocumentation.m2"
-load "KaneyamaDocumentation.m2"
-load "PositivityDocumentation.m2"
-
+load "ToricVectorBundles/BundlesDocumentation.m2"
+load "ToricVectorBundles/KaneyamaDocumentation.m2"
+load "ToricVectorBundles/PositivityDocumentation.m2"
 -------------------------------------------
 -- TESTS
 -------------------------------------------

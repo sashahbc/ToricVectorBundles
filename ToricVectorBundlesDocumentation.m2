@@ -1,23 +1,3 @@
-
----------------------------------------
--- DOCUMENTATION
----------------------------------------
-
----------------------------------------
--- INDEX:
----- Types
----- Toric Vector Bundles
------- ToricVectorBundle contructions
------- Cohomology related methods
------- Toric vector bundles maps
----- Kaneyama bundles
----- Weil decorations
----- Display and details
----- Others
----- Old docs
----------------------------------------
-
-
 beginDocumentation()
 
 doc ///
@@ -28,22 +8,38 @@ doc ///
     Description
         Text
             This package implements the construction of equivariant vector bundles on toric varieties
-            as well as the computation of several of their properties, such as cohomology, Euler
-            characteristic, first Chern class, among others.
+            via Klyachko filtrations. It includes many features such as computation of cohomology
+            or checking of positivity properties such as global generation or (very) ampleness.
         Text
             A toric vector bundle on a toric variety $X$ is a vector bundle $\mathcal{E}$ on $X$ which
             admits an action of the dense torus $T_X \subset X$ that is equivariant with respect
             to the projection map $\pi \colon \mathcal{E} \rightarrow X$ and $T_X$ acts linearly on
             the fibres of $\mathcal{E}$.
         Text
-            There are several ways to describe a toric vector bundle. The primary method that this package
-            employs is via Klyachko's description: a toric vector bundle corresponds to a collection of
+            This package uses Klyachko filtrations to encode toric vector bundles. These are collections of
             filtrations of the fibre over the torus identity (which is a vector space $E$), one for each
-            ray of the base toric variety, satisfying a compatibility condition. This is the main type @TO ToricVectorBundle@.
+            ray of the base toric variety, satisfying a compatibility condition. This is the main type
+            @TO ToricVectorBundle@.
         Example
-            X = hirzebruchSurface 2;
+            X = hirzebruchSurface 1;
             TX = tangentBundle X;
             filtrations TX
+        Text
+            Maps between bundles are also implemented. For example, we may verify the exactness of the
+            toric Euler exact sequence
+            $0 \rightarrow \mathcal{O}_X \rightarrow \bigoplus_{\rho \in \Sigma_X(1)} \mathcal{O}_X(D_\rho) \rightarrow \mathcal{T}_X \rightarrow 0$.
+        Example
+            triv = trivialBundle(X,2);
+            sumoflbs = directSum for i to #rays X - 1 list lineBundle X_i;
+            f = map(sumoflbs, triv, matrix degrees ring X)
+            g = map(TX, sumoflbs, transpose matrix rays X)
+            isInjective f and image f == ker g and isSurjective g
+        Text
+            The tangent bundle on the first Hirzebruch surface is not ample, but is once we twist by
+            a sufficiently positive line bundle.
+        Example
+            isAmple TX
+            isAmple(TX ** lineBundle(2*X_0 + X_3))
         Text
             The package also provides various translations into other presentations. For instance, Altmann,
             Hochenegger, and Witt showed that toric vector bundles correspond to stratifications of $E$ by torus-fixed divisors;
@@ -57,6 +53,16 @@ doc ///
         Example
             M = klyachkoToModule TX
             filtrations moduleToKlyachko(X, M)
+            moduleToKlyachko(X,M) == TX
+        Text
+            One final observation is that the generators for $E$ need not be a basis, as it may be
+            embedded in a larger ambient vector space, as the above example demonstrates.
+    References
+        For mathematical background see @UL { {"Tamafumi Kaneyama,",EM "On equivariant
+        vector bundles on an almost homogeneous variety", ", Nagoya Math. J. 57, 1975."},
+        {"Alexander A. Klyachko,",EM "Equivariant bundles over toral varieties", ", Izv. Akad.
+        Nauk SSSR Ser. Mat., 53, 1989."}, {"Markus Perling,",EM "Resolution and moduli for
+        equivariant sheaves over toric varieties", ", PhD Thesis, 2003."} }@
     Contributors
         This package was originally developed by René Birkner, @HREF("https://www.sfu.ca/~nilten/", "Nathan Ilten")@
         and Lars Petersen. The following people have generously contributed code or improved existing code:
@@ -68,19 +74,6 @@ doc ///
     SeeAlso
         "NormalToricVarieties"
 ///
-
--*
-    References
-        For mathematical background see @UL { {"Tamafumi Kaneyama,",EM "On equivariant
-        vector bundles on an almost homogeneous variety", ", Nagoya Math. J. 57, 1975."},
-        {"Alexander A. Klyachko,",EM "Equivariant bundles over toral varieties", ", Izv. Akad.
-        Nauk SSSR Ser. Mat., 53, 1989."}, {"Markus Perling,",EM "Resolution and moduli for
-        equivariant sheaves over toric varieties", ", PhD Thesis, 2003."} }@
-*-
-
--------------------------------------------------
--- TYPES
--------------------------------------------------
 
 doc ///
     Key
@@ -147,74 +140,6 @@ doc ///
         moduleToKlyachko
         ToricVectorBundleKaneyama
 ///
-
-doc ///
-    Key
-        ToricVectorBundleMap
-    Headline
-        the class of all maps between toric vector bundles
-    Description
-        Text
-	    Let $\mathcal{E}_1$ and $\mathcal{E}_2$ be @TO ToricVectorBundle@s on
-	    a common base toric variety$X$. A bundle map is a
-	    map $f : \mathcal{E}_1 \to \mathcal{E}_2$ such that for each ray $\rho$ 
-            at every step $i$ of the filtration $f(E_1^\rho(i))\subseteq E_2^\rho(i)$.
-        Text
-	    To specify a map of toric vector bundles, the target and source
-	    complexes need to be specified as well as a matrix which
-	    is the map between the fibers at the identity point of $E_1$ and $E_2$.
-	Text
-	    The primary constructor of a toric vecetor bundle map is
-	    @TO (map, ToricVectorBundle, ToricVectorBundle, Matrix)@.
-    SeeAlso
-        map
-        source
-        target
-        isWellDefined
-        isIsomorphism
-        isInjective
-        isSurjective
-///
--*
-doc ///
-    Key
-        WeilDecoration
-    Headline
-        the class of all Weil decorations
-    Description
-        Text
-            A Weil decoration of a toric vector bundle, in the sense of Altmann, Hochenegger and Witt.
-        Text
-            Consider a toric variety $X$ and a toric vector bundle $E$ on $X$,
-            A Weil decoration is a map $\mathcal{D}\colon E_0\to \operatorname{Div}\cup\{\infinity\}$, where $E_0$ denotes the fibre at the origin, such that 
-            $1.$ $\mathcal{D}(e) = (\infinity)$ if and only if $e = 0$, and $\mathcal{D}|_{E_0\{0}}$ factorises over the projectivisation \mathbb{P}(E_0)$ of $E_0$.
-            $2.$  for all $e, e'\in E_0$, the inequality $\mathcal{D}(e+e')\geq \mathcal{D}(e)\wedge\mathcal{D}(e')$ holds true.
-        Text
-            The map $\mathcal{D}$ is constant on the strata $E_{\geq D}:=\{e\in E_0|\mathcal{\D}(e)\geq D\}$. Indeed, it sends $e$ to the largest 
-            torus-invariant Weil divisor $D$ with e in $E_{>= D}$. 
-        Text
-            The Weil decoration map is stored as a hash table that associates to a stratum closure the divisor decorating it. 
-            The $0$-subspace decorated by $(\infinity)$ is omitted for convenience.
-        Example
-            M = toricProjectiveSpace 2;
-            V = tangentBundle M;
-            W = weilDecoration V
-            netList strata W
-    SeeAlso
-        weilDecoration
-        (variety, WeilDecoration)
-        (rank, WeilDecoration)
-        (strata, WeilDecoration)
-        weilDecorationDivisors
-        weilToKlyachko
-///
-*-
-
-
---------------------------------------------------------
--- Toric Vector Bundles
---------------------------------------------------------
-
 
 doc ///
     Key
@@ -1342,6 +1267,34 @@ doc ///
 --------------------------------------------------------
 -- Toric vector bundles maps
 --------------------------------------------------------
+
+doc ///
+    Key
+        ToricVectorBundleMap
+    Headline
+        the class of all maps between toric vector bundles
+    Description
+        Text
+	    Let $\mathcal{E}_1$ and $\mathcal{E}_2$ be @TO ToricVectorBundle@s on
+	    a common base toric variety$X$. A bundle map is a
+	    map $f : \mathcal{E}_1 \to \mathcal{E}_2$ such that for each ray $\rho$ 
+            at every step $i$ of the filtration $f(E_1^\rho(i))\subseteq E_2^\rho(i)$.
+        Text
+	    To specify a map of toric vector bundles, the target and source
+	    complexes need to be specified as well as a matrix which
+	    is the map between the fibers at the identity point of $E_1$ and $E_2$.
+	Text
+	    The primary constructor of a toric vecetor bundle map is
+	    @TO (map, ToricVectorBundle, ToricVectorBundle, Matrix)@.
+    SeeAlso
+        map
+        source
+        target
+        isWellDefined
+        isIsomorphism
+        isInjective
+        isSurjective
+///
 
 doc ///
     Key

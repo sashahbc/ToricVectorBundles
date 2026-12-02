@@ -375,7 +375,7 @@ graphToricChernCharacter ToricVectorBundle := HashTable => {Verbosity => 0} >> o
         ))
 
 ------------------------------------------------------------------------------
--- METHOD: separateJets
+-- METHOD: separatesJets
 ------------------------------------------------------------------------------
 separatesJetsLocally = method(Options => true)
 separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => {Verbosity => 0} >> opts -> (tvb,sigma) -> (

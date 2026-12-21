@@ -914,6 +914,7 @@ cokernel ToricVectorBundleMap := {} >> opts -> f ->(
     if not isWellDefined f then error("The map is not well defined");
     dual kernel dual f
     )
+
 ToricVectorBundleMap ++ ToricVectorBundleMap := (tvbmap1,tvbmap2) -> (
     map(tvbmap1.target ++ tvbmap2.target, tvbmap1.source ++ tvbmap2.source, tvbmap1.map ++ tvbmap2.map)
     )
@@ -2356,6 +2357,14 @@ assert(all(foundList, i->i>=0))
 *-
 ///
 
+-- very interesting example that I found with Martin Kalck. 
+TEST ///
+X = weightedProjectiveSpace({1,1,2})
+E = toricVectorBundle(X, {{{1,1},{0,1}}, {{1,1},{0,1}}, {{1,0},{0,1}}}/matrix, {{-1,0},{-1,0},{0,0}})
+assert isLocallyFree E
+///
+
+
 -*
 
 -- TODO : Redo this test
@@ -2628,8 +2637,8 @@ satisfiesCompatibility := E -> (
         p := R_m_0;
         chardata := for v in G list (
             j := first select(rsort unique D#p_1, j -> intersect(image v, image filteredPiece(E,p,j)) != 0);
-            visitedj := {j};
             if not H#p#?j then continue;
+            visitedj := {j};
             filtindices := {{p, j}};
             filtindices = (filtindices | for p' in delete(p, R_m) list (
                     j' := {};

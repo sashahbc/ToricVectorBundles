@@ -1,0 +1,473 @@
+\documentclass[a4paper,11pt]{amsart}
+
+%% Packages
+\usepackage{amsmath,amssymb,amsthm,amsfonts,bbm}
+\usepackage{color}
+\usepackage{tikz}
+\usetikzlibrary{cd}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks,
+    linkcolor={red!50!black},
+    citecolor={blue!50!black},
+    urlcolor={blue!80!black}
+}
+\usepackage{aliascnt} % to get hyperref's \autoref to work properly with counters
+
+%% Environments
+
+\theoremstyle{plain}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{theorem*}{Theorem}
+%\newtheorem{corollary}[theorem]{Corollary}
+%\newtheorem{proposition}[theorem]{Proposition}
+%\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{conjecture}{Conjecture}
+
+\theoremstyle{definition}
+
+%\newtheorem{definition}[theorem]{Definition}
+%\newtheorem{remark}[theorem]{Remark}
+%\newtheorem{example}[theorem]{Example}
+\newtheorem*{example*}{Example}
+\newtheorem*{observation}{Observation}
+\newtheorem*{question}{Question}
+\newtheorem*{convention}{Conventions}
+\newtheorem*{algorithm}{Algorithm}
+
+
+\theoremstyle{plain}
+
+% Proposition
+  \newaliascnt{proposition}{theorem}
+  \newtheorem{proposition}[proposition]{Proposition}
+  \aliascntresetthe{proposition}
+  \providecommand*{\propositionautorefname}{Proposition}
+
+% Lemma
+  \newaliascnt{lemma}{theorem}
+  \newtheorem{lemma}[lemma]{Lemma}
+  \aliascntresetthe{lemma}
+  \providecommand*{\lemmaautorefname}{Lemma}
+
+% Corollary
+  \newaliascnt{corollary}{theorem}
+  \newtheorem{corollary}[corollary]{Corollary}
+  \aliascntresetthe{corollary}
+  \providecommand*{\corollaryautorefname}{Corollary}
+
+\theoremstyle{definition}
+
+% Definition
+  \newaliascnt{definition}{theorem}
+  \newtheorem{definition}[definition]{Definition}
+  \aliascntresetthe{definition}
+  \providecommand*{\definitionautorefname}{Definition}
+
+% Remark
+  \newaliascnt{remark}{theorem}
+  \newtheorem{remark}[remark]{Remark}
+  \aliascntresetthe{remark}
+  \providecommand*{\remarkautorefname}{Remark}
+
+% Example
+  \newaliascnt{example}{theorem}
+  \newtheorem{example}[example]{Example}
+  \aliascntresetthe{example}
+  \providecommand*{\exampleautorefname}{Example}
+
+% capitalise autoref's Section and Subsection
+  \renewcommand*{\sectionautorefname}{Section}
+  \renewcommand*{\subsectionautorefname}{Section}
+
+
+%% Bib items
+\newcommand{\bib}[4]{{\bibitem[#1]{#1} #2, {\emph{#3},} #4.}}
+\newcommand{\arXiv}[1]{{\href{http://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}}
+
+%% Math: Numbers
+\newcommand{\kk}{\mathbbm{k}} % field
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+
+\newcommand{\PP}{\mathbb{P}} % projective space
+
+\newcommand{\shL}{\mathcal{L}} % line bundle or reflexive sheaf
+\newcommand{\shF}{\mathcal{F}} % coherent sheaf
+\newcommand{\shG}{\mathcal{G}} % coherent sheaf
+\newcommand{\shO}{\mathcal{O}} % structure sheaf
+\newcommand{\vbE}{\mathcal{E}} % vector bundle
+\DeclareMathOperator{\rk}{rk} % rank
+
+\DeclareMathOperator{\TV}{TV} % toric variety
+
+\newcommand{\coloneqq}{\mathrel{\mathop:}=}
+\newcommand{\eqqcolon}{=\mathrel{\mathop:}}
+\newcommand{\xto}{\xrightarrow}
+\newcommand{\into}{\hookrightarrow}
+\newcommand{\onto}{\twoheadrightarrow}
+\newcommand{\isom}{\xrightarrow{\raisebox{-0.5ex}{$\scriptstyle\sim$}}}
+\newcommand{\isomleft}{\xleftarrow{\raisebox{-0.5ex}{$\scriptstyle\sim$}}}
+\newcommand{\from}{\leftarrow}
+\newcommand{\blank}{\,\text{--}\,} %blank spot to define functors
+
+
+
+\title{Positivity of toric vector bundles}
+
+\author{Andreas Hochenegger}
+\address{Dipartimento di Matematica
+``Francesco Brioschi'',
+Politecnico di Milano,
+via Bonardi 9,
+20133 Milano}
+\email{andreas.hochenegger@polimi.it}
+
+\begin{document}
+
+%14M25 14J60
+
+\maketitle
+
+\begin{abstract}
+In this note, we provide an overview of the \emph{Positivity\-Toric\-Bundles} package for \emph{Macaulay2}.
+This package implements algorithms to determine whether a toric vector bundle on a smooth projective variety is nef, (very) ample or globally generated. 
+The theoretical bases is given by \cite{HMP} and \cite{RJS}, wheras the implementation depends on the \emph{Toric\-Vector\-Bundles} package described in \cite{BIP}.
+\end{abstract}
+
+\section{Introduction}
+Let $X = \TV(\Sigma)$ be a toric variety of dimension $n$ over an algebraically closed field $\kk$ of characteristic zero.
+A \emph{toric vector bundle} $\vbE$ is a vector bundle on $X$ which is equivariant with respect to the torus $T = (\kk^*)^n$ acting on $X$.
+In \cite{K}, Alexander Klyachko gave a description of such bundles in terms of filtrations.
+The idea is to consider the fiber $E = \vbE_x$ over a point $x \in T \subset X$, which is a $\kk$-vector space of dimension $\rk(\vbE)$.
+Tracking this fibre of $\vbE$ along one-parameter subgroups corresponding to the rays $\rho$ of the fan $\Sigma$, yields filtrations $(E^\rho(i))_{i \in \ZZ}$:
+\[
+E \supseteq \quad \cdots \supset E^\rho(i-1) \supset E^\rho(i) \supset E^\rho(i+1) \supset \cdots  \quad \supseteq 0.
+\]
+Conversely, given filtrations for each ray that satsify a compatibility condition, one can construct a toric vector bundle.
+The main theorem of \cite{K} is that there is an equivalence between such filtrations and the category of toric vector bundles.
+
+This framework of filtrations make toric vector bundles very accessible to explicit computations. For example, this description allows the \emph{ToricVectorBundles} package for \emph{Macaulay2} to perform several constructions on toric vector bundles (tensor product, symmetric and exterior power, \ldots) and compute their cohomology, see \cite{BIP}.
+Additionally this description also enters the picture in results about the positivity of toric vector bundles.
+
+\subsection{Nef and ample toric vector bundles}
+\label{sec:na}
+
+Recall that a vector bundle $\vbE$ on an arbitrary variety $X$ is \emph{nef} or \emph{(very) ample} if the line bundle $\shO(1)$ on the projective bundle $\PP(\vbE)$ is nef or (very) ample.
+
+For toric vector bundles, the situation becomes much easier thanks to the following result.
+
+\begin{theorem}[{\cite[Thm. 2.1]{HMP}}]
+Let $\vbE$ be a toric vector bundle on a complete toric variety $X$.
+Then $\vbE$ is nef or ample if and only if its restriction to every torus invariant curve is nef or ample, respectively.
+\end{theorem}
+
+Note that every invariant curve $C$ of a complete toric variety is isomorphic to $\PP^1$,
+so $\vbE|_C$ splits into a direct sum $\shO_{\PP^1}(a_1) \oplus \cdots \oplus \shO_{\PP^1}(a_{\rk(\vbE)})$.
+Hence, we only need to check whether all these numbers $a_i$ are non-negative or positive to conclude that $\vbE$ is nef or ample, respectively.
+
+\subsection{Globally generated and very ample toric vector bundles}
+\label{sec:gv}
+
+It is also possible to decide whether a toric vector bundle is globally generated or very ample.
+But the answer is not as simple as for nef and ample.
+
+In \cite{RJS}, the notion of a \emph{parliament of polytopes} for a toric vector bundle on a smooth complete toric variety is introduced.
+This notion generalises the polytope of global sections of a line bundle.
+The second ingredient is the \emph{toric Chern character} of a toric vector bundle from \cite{P}.
+
+The crucial result \cite[Thm. 6.2]{RJS} is that the parliament of polytopes and the toric Chern character tell us when a toric vector bundle $\vbE$ \emph{separates $\ell$-jets}, i.e.\ for every point $x \in X$ the map 
+\[
+H^0(X,\vbE) \to H^0(X, \vbE \otimes_{\shO_X} \shO_X/\mathfrak m_x^{\ell+1})
+\]
+is surjective (where $\mathfrak m_x$ is the maximal ideal sheaf of $x$).
+Note that for $\ell=0$, we recover the definition of globally generated.
+
+In general, being separated by $1$-jets and very ampleness do not coincide, but by \cite[Thm. 6.6]{RJS} the toric situation is much nicer.
+
+\begin{theorem}
+Let $\vbE$ be a toric vector bundle on a smooth complete toric variety $X$.
+Then $\vbE$ is very ample if and only if it separates 1-jets.
+\end{theorem}
+
+\section{The package \emph{PositivityToricBundles}}
+
+This package can check whether a toric vector bundle $\vbE$ on a complete toric variety $X$ is
+\begin{enumerate}
+\item nef or ample;
+\item globally generated or very ample (if additionally $X$ is smooth).
+\end{enumerate}
+
+As input, the methods of this package always take toric vector bundles in Klyachko's description, i.e.\ they are of the type \texttt{Toric\-Vector\-Bundle\-Klyachko} from the \emph{Toric\-Vector\-Bundles} package. 
+Although it is very convienent to have all the methods there available, this also means that we follow the sign convention from there:
+\begin{itemize}
+\item the fan associated to a polytope will be generated by inner normals,
+\item the filtrations for describing a toric vector bundle are \emph{increasing}.
+\end{itemize}
+The first choice is very common in toric geometry, but is the opposite as the one used in invariant theory. Unfortunately for us, in \cite{HMP}, \cite{P} and \cite{RJS} the opposite choice is taken.
+The second choice is in contrast to the one taken in \cite{K}.
+Obviously, both choices do not change the mathematical content, but may result in cumbersome tracking of the right signs.
+
+\subsection{Nef and ample}
+As explained in \autoref{sec:na}, we can look at the restrictions of $\vbE$ to the invariant curves $C \cong \PP^1$ of $X$.
+This is implemented as the method \texttt{restrictToInvCurves} following the algorithm in \cite[\S 5]{RJS}, on this method the simple checks \texttt{isNef} and \texttt{isAmple} are built.
+
+\begin{example}
+We consider the tangent bundle $\mathcal T$ on $\PP^2$.
+\begin{verbatim}
+i1: needsPackage "PositivityToricBundles";
+i2 : E = tangentBundle(projectiveSpaceFan 2)
+o2 = {dimension of the variety => 2 }
+      number of affine charts => 3
+      number of rays => 3
+      rank of the vector bundle => 2
+o2 : ToricVectorBundleKlyachko
+\end{verbatim}
+Now we let the package compute the restrictions.
+\begin{verbatim}
+i3 : restrictToInvCurves E
+o3 = HashTable{| -1 | => {2, 1}}
+               | -1 |
+               | 0 | => {2, 1}
+               | 1 |
+               | 1 | => {1, 2}
+               | 0 |
+o3 : HashTable
+\end{verbatim}
+This hash table associates to each cone of codimension 1 (here: a ray) of the fan a list of integers $(a_1^\rho,a_2^\rho)$.
+As cones of codimension 1 corresponds to the invariant curves $C$ of the toric variety, this result tells us that $\mathcal T|_C \cong \shO_{\PP^1}(2) \oplus \shO_{\PP^1}(1)$ for all these curves.
+From this we see that the bundle is nef and even ample:
+\begin{verbatim}
+i4 : isNef E
+o4 = true
+i5 : isAmple E
+o5 = true
+\end{verbatim}
+\end{example}
+
+\subsection{Globally generated and very ample}
+In contrast to check whether a toric vector bundle on a smooth toric variety is globally generated or very ample, we can compute whether $\vbE$ separates $0$- or $1$-jets, as explained in \autoref{sec:gv}.
+For this, the method \texttt{separatesJets} is implemented, following the characterisation in \cite[Thm. 6.2]{RJS}.
+On top of this, the methods \texttt{isGloballyGenerated} and \texttt{isVeryAmple} are just simple checks.
+
+\begin{example}
+We continue the example of the tangent bundle $\mathcal T$ on $\PP^2$.
+\begin{verbatim}
+i6 : separatesJets E
+o6 = 1
+\end{verbatim}
+This tells us that $\mathcal T$ separates $1$-jets. So it is globally generated and very ample:
+\begin{verbatim}
+i7 : isGloballyGenerated E
+o7 = true
+i7 : isVeryAmple E
+o7 = true
+\end{verbatim}
+\end{example}
+
+\subsection{Further example} 
+
+We end with a more complicated example, namely a toric vector bundle $\vbE$ on $\PP^2$ which is ample and globally generated, but not very ample. This is \cite[Ex. 6.4]{RJS}.
+
+First we set up the bundle $\vbE$.
+\begin{verbatim}
+i1 : needsPackage "PositivityToricBundles";
+i2 : E = toricVectorBundle(3, projectiveSpaceFan 2);
+i3 : rays E
+o3 = {| -1 |, | 0 |, | 1 |}
+      | -1 |  | 1 |  | 0 |
+o3 : List
+\end{verbatim}
+The \emph{ToricVectorBundles} package chooses here an order on the rays,
+which we use in the following to enter the filtrations.
+\begin{verbatim}
+i4 : E = addBase( E, { 
+          matrix{{ 1, 0, 0},
+                 {-1, 1, 0},
+                 { 0,-1, 1}}, -- for (-1,-1)
+          matrix{{0,0,1},
+                 {0,1,0},
+                 {1,0,0}},    -- for (0,1)
+          matrix{{1,0,0},
+                 {0,1,0},
+                 {0,0,1}}     -- for (1,0)
+         });
+i5 : E = addFiltration( E, { 
+          matrix{{-4,-3,-1}},  -- for (-1,-1)
+          matrix{{-2,0,2}},    -- for (0,1)
+          matrix{{-2,1,2}}     -- for (1,0)
+         });
+\end{verbatim}
+Here some explanation is needed. 
+The columns of the matrices in \texttt{i4} are the bases vectors which appear in the filtrations, and the entries in the row matrices in \texttt{i5} tell us when these vectors appear in the filtration.
+Note that the filtrations in \cite[Ex. 6.4]{RJS} have the opposite signs.
+Once the bundle is set up, the checks become easy:
+\begin{verbatim}
+i6 : isAmple E
+o6 = true
+i7 : isGloballyGenerated E
+o7 = true
+i8 : isVeryAmple E
+o8 = false
+\end{verbatim}
+As a bonus, we can also let the package create a picture for us, which uses TikZ.
+\begin{verbatim}
+i9 : drawParliament2Dtikz (E,"RJS-Ex6.4.tikz")
+\end{verbatim}
+The result of \texttt{drawParliament2Dtikz} is the following.
+\[
+\begin{tikzpicture}
+ \draw[thin, color=black!75]
+  (-2.3,-2.3) grid (3.3,3.3);
+
+ \fill[color=black,opacity=0.1]
+  (2,-2) -- (3,-2) -- (2,-1) -- cycle;
+ \draw[color=black,opacity=0.5]
+  (2,-2) -- (3,-2) -- (2,-1) -- cycle;
+ \fill[color=black,opacity=0.1]
+  (1,0) -- cycle;
+ \draw[color=black,opacity=0.5]
+  (1,0) -- cycle;
+ \fill[color=black,opacity=0.1]
+  (1,2) -- (2,2) -- (1,3) -- cycle;
+ \draw[color=black,opacity=0.5]
+  (1,2) -- (2,2) -- (1,3) -- cycle;
+ \fill[color=black,opacity=0.1]
+  (2,0) -- (3,0) -- (2,1) -- cycle;
+ \draw[color=black,opacity=0.5]
+  (2,0) -- (3,0) -- (2,1) -- cycle;
+ \fill[color=black,opacity=0.1]
+  (-2,2) -- (-1,2) -- (-2,3) -- cycle;
+ \draw[color=black,opacity=0.5]
+  (-2,2) -- (-1,2) -- (-2,3) -- cycle;
+ \fill[color=blue,opacity=0.3]
+  (-2,2) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (3,-2) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (1,3) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (2,-2) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (2,-1) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (1,0) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (2,0) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (-1,2) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (3,0) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (-2,3) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (2,1) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (2,2) circle (2pt);
+ \fill[color=blue,opacity=0.3]
+  (1,2) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (2,2) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (3,0) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (3,-2) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (-2,2) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (2,-2) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (1,0) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (-2,3) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (1,3) circle (2pt);
+ \draw[thick, color=yellow!50]
+  (2,1) circle (2pt);
+ \draw[thin, color=yellow!50]
+  (2,2) -- (1,3);
+ \draw[thin, color=yellow!50]
+  (3,0) -- (2,1);
+ \draw[thin, color=yellow!50]
+  (3,-2) -- (-2,3);
+ \draw[thin, color=yellow!50]
+  (2,2) -- (-2,2);
+ \draw[thin, color=yellow!50]
+  (3,0) -- (1,0);
+ \draw[thin, color=yellow!50]
+  (3,-2) -- (2,-2);
+ \draw[thin, color=yellow!50]
+  (-2,2) -- (-2,3);
+ \draw[thin, color=yellow!50]
+  (2,-2) -- (2,1);
+ \draw[thin, color=yellow!50]
+  (1,0) -- (1,3);
+ \draw[thick, color=black!50]
+  (0,0) circle (3pt);
+\end{tikzpicture}
+\]
+Again, if we compare this with \cite[Fig. 5]{RJS}, the picture is switched due to different sign conventions.
+The gray triangles in the picture are the polytopes of the parliament, the light blue dots indicate the degrees of the global sections, whereas the yellow circles are the components of the toric Chern character.
+As this picture involves a degenerate polytope, we use the methods \texttt{parliament} and \texttt{toricChernCharacter} to get direct access to the parliament of polytopes and the toric Chern character:
+\begin{verbatim}
+i10 : apply( values parliament E, vertices)
+
+o10 = {| 2  3  2  |, | 1 |, | 1 2 1 |, | 2 3 2 |, | -2 -1 -2 |}
+       | -2 -2 -1 |  | 0 |  | 2 2 3 |  | 0 0 1 |  | 2  2  3  |
+o10 : List
+\end{verbatim}
+Here we have also used \texttt{vertices} to get the vertices of these polytopes.
+\begin{verbatim}
+i11 : toricChernCharacter E
+o11 = HashTable{| -1 0 | => {| 2 |, | 3 |, | 3  |}}
+                | -1 1 |     | 2 |  | 0 |  | -2 |
+                | 1 -1 | => {| -2 |, | 1 |, | 2 |}
+                | 0 -1 |     | 3  |  | 3 |  | 1 |
+                | 1 0 | => {| -2 |, | 2  |, | 1 |}
+                | 0 1 |     | 2  |  | -2 |  | 0 |
+o11 : HashTable
+\end{verbatim}
+From this we see very directly that the bundle separates $0$-jets but not $1$-jets, using the characteristion from \cite[Thm 6.2]{RJS}:
+each component of the toric Chern character is a vertex of a polytope of the parliament (so it separates $0$-jets),
+but the adjacent edges do not have length at least $1$ (necessary to separate $1$-jets), as one polytope is just a point.
+
+\subsection*{Acknowledgements}
+
+The author wants to thank Brett Nasserden and Alexandre Zotine for reporting bugs in the package.
+
+\begin{thebibliography}{99}
+
+\bib{BIP}
+    {Ren\'e Birkner, Nathan Ilten, Lars Petersen}
+    {Computations with equivariant toric vector bundles}
+    {JSAG {\bf 2} (2010), 11--14}
+
+\bib{K}
+    {Alexander Klyachko} 
+    {Equivariant vector bundles on toral varieties}
+    {Izv. Akad. Nauk SSSR Ser. Math. {\bf 5} (1989), 1001--1039 (in Russian),
+     Math. USSR Izv. {\bf 35} (1990), 337--375 (in English)}
+
+\bib{HMP}
+    {Milena Hering, Mircea Musta\c t\u a, Sam Payne}
+    {Positivity Properties of toric vector bundles}
+    {Ann. Inst. Fourier (Grenoble) {\bf 60} (2010), 607--640, also \arXiv{0805.4035}}
+
+\bib{P}
+    {Sam Payne}
+    {Moduli of toric vector bundles}
+    {Compositio Math. {\bf 144} (2008), 1199--1213, also \arXiv{0705.0410}}
+
+\bib{RJS}
+    {Sandra Di Rocco, Kelly Jabbusch, Gregory Smith}
+    {Toric vector bundles and parliaments of polytopes}
+    {Trans. AMS {\bf 370} (2018), 7715--7741, also \arXiv{1409.3109}}
+
+
+\end{thebibliography}
+
+\end{document}

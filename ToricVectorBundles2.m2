@@ -2357,11 +2357,24 @@ assert(all(foundList, i->i>=0))
 *-
 ///
 
--- very interesting example that I found with Martin Kalck. 
+-- trying to get Kawamata's example of a non-trivial extension of O_X(-D_0)
+-- worked on this with Martin Kalck.
 TEST ///
 X = weightedProjectiveSpace({1,1,2})
-E = toricVectorBundle(X, {{{1,1},{0,1}}, {{1,1},{0,1}}, {{1,0},{0,1}}}/matrix, {{-1,0},{-1,0},{0,0}})
-assert isLocallyFree E
+L = lineBundle(-X_0)
+L' = lineBundle X_0
+O2 = trivialBundle(X,1) ++ lineBundle(X_0 - X_1)
+phi = map(L', O2, matrix{{1,1}})
+isSurjective phi
+isWellDefined phi
+ker phi == lineBundle(-X_1)
+psi = map(L', L, matrix{{1}})
+-- the sum of maps, not direct sum.
+Psi = map(L', O2 ++ L, matrix {{1,1,1}})
+isWellDefined phi
+isSurjective Psi
+-- this is supposed to not split...
+ker Psi == (lineBundle(-X_0) ++ lineBundle(-X_1))
 ///
 
 
@@ -2612,170 +2625,6 @@ filtrations T1
 filtrations T2
 T1 == T2
 T1 == prune T2
-
-satisfiesCompatibility := E -> (
-    D := details E;
-    R := rays E;
-    G := apply(groundSet E, v -> sub(v, ring E));
-    decomps := hashTable for m in max variety E list (
-        -- first we'll find the torus weights that pair with the range
-        -- of the filtration for each ray. i.e. we make the hyperplane
-        -- inequalities minj \leq <u, p> \leq maxj for each p in R_m.
-        (M,a) := toSequence transpose for p in R_m list (
-            minj := min D#p_1;
-            maxj := max D#p_1;
-            {{matrix{-p,p}}, {matrix{{-minj},{maxj}}}}
-            );
-        -- if X is smooth then this will always be bounded and contain
-        -- at least one lattice point. else...?
-        P := polyhedronFromHData(matrix M, matrix a);
-        L := latticePoints P;
-        -- for each ray, record the characters and which index they appear.
-        H := hashTable for p in R_m list p => (
-            hashTable for j in unique (D#p)_1 list j => select(L, l -> ((matrix {p}) * l)_0 == j)
-            );
-        p := R_m_0;
-        chardata := for v in G list (
-            j := first select(rsort unique D#p_1, j -> intersect(image v, image filteredPiece(E,p,j)) != 0);
-            if not H#p#?j then continue;
-            visitedj := {j};
-            filtindices := {{p, j}};
-            filtindices = (filtindices | for p' in delete(p, R_m) list (
-                    j' := {};
-                    for k in rsort unique D#p'_1 do (
-                        if intersect(image filteredPiece(E,p',k), image v) != 0 then (j' = k; break) else continue
-                        );
-                    if not H#p'#?j' then {} else (visitedj = visitedj | {j'}; {p', j'})
-                    )
-                );
-            -- try to intersect the lists of characters
-            chars := toList intersect for f in filtindices list if f == {} then set {} else set H#(f_0)#(f_1);
-            -- if this intersection was empty, then it was impossible to index the decomposition.
-            if chars == {} then continue else {chars_0, v, visitedj}
-            );
-        -- visitedj is used to verify that we saw the whole filtration.
-        jumpindices := sort unique flatten for p in R_m list (D#p)_1;
-        candidateDecomps := for S in subsets(chardata, rank E) list (
-            if (sort unique flatten for c in S list c_2) != jumpindices then continue
-            else if #(transpose S)_0 != #unique (transpose S)_0 then continue
-            else (
-                apply(transpose for c in S list {c_0, c_1}, MM -> matrix {MM})
-                )
-            );
-        decomp := {};
-        for c in candidateDecomps do (
-            (toruswts, fibrebasis) := (c_0,c_1);
-            -- now check if it works.
-            if all (for p in R_m list (
-                    chardotprods := flatten entries (matrix {p} * toruswts);
-                    if all (for j in (D#p)_1 list (
-                            cols := positions(chardotprods, i -> i >=j);
-                            if cols === null then false else (
-                                if (image fibrebasis_cols == image filteredPiece(E,p,j)) then true else false
-                                )
-                            )
-                        ) then true else false
-                    )
-                ) then (decomp = {fibrebasis, toruswts}; break)
-            );
-        matrix R_m => decomp
-        );
-    if any(values decomps, d -> d == {}) then false else (E.cache.eigenspaceDecompositions = decomps; true)
-    )
-
-cokernel (ToricVectorBundleMap) := f ->(
-    if not isWellDefined f then error("The map is not well defined");
-    E := target f;
-    D := details E;
-    if isSurjective f then return trivialBundle(variety E,0);
-    imf := image f;
-    imD := details imf;
-    (mats, jumps) := toSequence transpose for p in rays E list (
-        -- we'll scan the filtration in decreasing order so that dimensions are ascending.
-        -- we have to merge the filtration jumps.
-        jumpindices := rsort unique ((D#p)_1 | (imD#p)_1);
-        EfiltPieces := for j in jumpindices list {filteredPiece(E,p,j), j};
-        imfiltPieces := for j in jumpindices list {filteredPiece(imf,p,j), j};
-        -- intersect them with the kernel as subspaces to get a new filtration
-        newFilt := transpose for i to #EfiltPieces-1 list (
-            (F, imF) := (EfiltPieces_i_0, imfiltPieces_i_0);
-            quotgens := F * (matrix (prune (image F / image imF)).cache.pruningMap);
-            {quotgens, for i to numColumns quotgens - 1 list F_i_1}
-            );
-        -- concatenate all of those filtered pieces together, then prune them (i.e. choose a basis)
-        --pruneFiltration(matrix {newFilt_0}, flatten newFilt_1)
-        newFilt
-        );
-    toricVectorBundle(variety E, mats, jumps)
-    )
-
-cokernel ToricVectorBundleMap := f ->(
-    if not isWellDefined(f) then ( error (" The map is not well defined"));
-    if isSurjective(f) then( return trivialBundle(variety source (f), 0) );
-    M := f.map;
-    E1:= source f;
-    E2 := target f;
-    X:= variety E1;
-    RX:= ring E1;
-    Xrays := rays E1;
-    minj:= min flatten join(filtrationJumps(E1), filtrationJumps(E2));
-    maxj:= max flatten join(filtrationJumps(E1), filtrationJumps(E2));
-    steps:=  toList(minj..maxj);
-    cokerM := cokernel M;
-    pr:= (prune cokerM).cache.pruningMap;
-    ipr := map(source pr, target pr, inverse pr);
-    L:= apply(Xrays,  p ->
-        apply(steps, i ->(
-                amb := module (ring E2) ^ (rank E2);
-                f1 := image map(amb, , sub(M * filteredPiece(E1,p,i),RX));
-                f2 := image map(amb, , sub(filteredPiece(E2,p,i),RX));
-                ipr*inducedMap(cokerM, f2/f1 ) 
-
-                ))
-        );
-    -- Define the new data
-    newMatrices:= apply(L, i ->  matrix fold ( (A,B)-> A|B, i) );
-    newJumps := apply( # Xrays , i -> jumpsAux(newMatrices_i, L_i, minj ) );
-    -- (newMatrices, newJumps)= toSequence transpose apply(transpose{newMatrices, newJumps}, D -> adaptedBasis D );
-    prune toricVectorBundle( X, newMatrices, newJumps)
-    )
-
-
--- Auxiliary function for computing the jumps that happened in a list of matrices in a filtration
--- Takes a matrix to which we want to assing the jums, a list of the filtered pieces and the minimun idex where it stats
-jumpsAux = (basemat, L,mm) -> (    
-    ref := transpose entries basemat;
-    r:= # ref;
-    -- Extracts the positions where the vectors appear in the original matrix
-    Jl := apply(#L, i->(positions(ref, v -> isSubset({v}, transpose entries (L_i)))));
-    apply(sum(#Jl,  i ->apply(#ref, j -> if member(j, Jl_i) then 1 else 0)), n -> n+mm-1)    
-    )
--- Auxiliary function to simplify the choice of basis done
--- Given a non square matrix of full rank and a list of jumps it returns a square matrix and a list of jumps
--- such that the filtration defined is the same as the one we started with. 
-adaptedBasis = (ML) -> (
-    M:= ML_0;
-    L:= ML_1;
-    rk := rank M;
-    if rk== numColumns M then( return {M,L});
-    levels := reverse sort unique L;
-    cols := {};
-    jumps := {};
-    B := M_{};
-    for a from 0 to #levels-1 do (
-        inds := positions(L, i -> i == levels_a);
-        for i from 0 to #inds-1 do (
-            C := M_(cols |{inds_i});
-            if rank C > rank B then (
-                cols = append(cols,inds_i);
-                jumps = append(jumps,levels_a);
-                B = C;
-                if rank C == rk then( break);
-                );
-            );
-        );
-    {M_cols, jumps}
-    )
 
 Nathan gave this example that I want to test:
 restart

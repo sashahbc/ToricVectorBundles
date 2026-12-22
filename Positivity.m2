@@ -267,7 +267,9 @@ toricChernCharacter ToricVectorBundle := HashTable => (cacheValue toricChernChar
                     );
                 sol := solve(transpose promote(cb_0,R), transpose promote(matrix {RHS},R));
                 cI = lcm(cI, lcm( apply(flatten entries sol, denominator) ) );
-                sol
+		-- Originally, this was written when the filtrations were ascending. Since
+		-- we made the filtrations descending, the signs are off, hence the negative.
+                -sol
                 )
             );
         tvb.cache.cartierInd = cI;

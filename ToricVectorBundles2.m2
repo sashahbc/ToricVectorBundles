@@ -2303,15 +2303,9 @@ E = randomDeformation tangentBundle F
 while not isLocallyWeil E do (    
     E = randomDeformation(tangentBundle F)
     )
--*
 E = exteriorPower(2,E)
 T = toricChernCharacter E
-assert(satisfiesCompatibility E)
-espaces = E.cache.eigenspaceDecompositions
-
-L1 = for m in keys T list sort entries espaces#m_1
-L2 = for m in keys T list sort entries matrix {T#m}
-*-
+assert(isLocallyFree E)
 
 gs = groundSet E
 p = parliament E;
@@ -2324,7 +2318,7 @@ degs = unique degrees HH^0 E
 assert( set par === set degs )
 -*
 cList  = apply(values c, l-> fold(l,(i,j)->i|j))
-wList = findWeights E
+wList = findWeights E -- we do not have findWeights anymore?
 
 assert( #cList == #wList )
 
@@ -2506,6 +2500,8 @@ foundList = for i in 0 ..< #cList list (
 assert(all(foundList, i->i>=0))
 ///
 
+*-
+
 -- Test 9
 TEST ///
 -- Test whether the filtration steps obtained from the toric Chern character are correct
@@ -2536,7 +2532,6 @@ applyPairs(filtFromTCC, (cone, filts) -> (
 )
 ///
 
-*-
 
 ---------------------------------------
 -- END OF FILE

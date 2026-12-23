@@ -2118,10 +2118,8 @@ assert(
         set {{1,-1},{0,-1}},
         set {{1,0},{0,1}} } );
 
--- something's wrong 
-separatesJets V; -- -infinity
---assert(isGloballyGenerated V);
---assert(isVeryAmple V);
+assert(isGloballyGenerated V);
+assert(isVeryAmple V);
 
 assert(isNef V);
 assert(isAmple V);
@@ -2153,10 +2151,8 @@ assert(
         set {{0,0,-1},{1,0,-1},{0,1,-1}},
         set {{1,0,0},{0,1,0},{0,0,1}} } );
 
--- something's wrong
-separatesJets V; -- -infinity
---assert(isGloballyGenerated V);
---assert(isVeryAmple V);
+assert(isGloballyGenerated V);
+assert(isVeryAmple V);
 
 assert(isNef V);
 assert(isAmple V);
@@ -2248,10 +2244,8 @@ assert(
         set {{-4,1},{-3,-3}},
         set {{-2,-3},{4,1}} } );
 
--- something's wrong
-separatesJets V; -- -infinity
---assert(isGloballyGenerated V);
---assert(isVeryAmple V);
+assert(isGloballyGenerated V);
+assert(isVeryAmple V);
 
 assert(isNef V);
 assert(isAmple V);
@@ -2295,9 +2289,7 @@ assert(
         set {{2,-3},{-1,-3},{-2,-1}},
         set {{2,-2},{-1,0},{-2,2}} } );
 
--- something's wrong
-separatesJets V; -- -infinity
---assert(isGloballyGenerated V);
+assert(isGloballyGenerated V);
 assert(not isVeryAmple V);
 
 assert(isNef V);
@@ -2366,20 +2358,22 @@ assert(all(foundList, i->i>=0))
 -- worked on this with Martin Kalck.
 TEST ///
 X = weightedProjectiveSpace({1,1,2})
-L = lineBundle(-X_0)
-L' = lineBundle X_0
-O2 = trivialBundle(X,1) ++ lineBundle(X_0 - X_1)
-phi = map(L', O2, matrix{{1,1}})
-isSurjective phi
-isWellDefined phi
-ker phi == lineBundle(-X_1)
-psi = map(L', L, matrix{{1}})
--- the sum of maps, not direct sum.
-Psi = map(L', O2 ++ L, matrix {{1,1,1}})
-isWellDefined phi
-isSurjective Psi
--- this is supposed to not split...
-ker Psi == (lineBundle(-X_0) ++ lineBundle(-X_1))
+L0 = lineBundle(X_0)
+f = map(L0, trivialBundle(X,1) ++ lineBundle(X_0-X_1), matrix{{1,1}})
+assert(isWellDefined f)
+assert(isSurjective f)
+assert(kernel f == lineBundle(-X_1))
+g = map(L0, lineBundle(X_0-X_2), matrix{{1}})
+assert(isWellDefined g)
+fg = map(L0, source f ++ source g, matrix f | matrix g)
+assert(isWellDefined fg)
+E = kernel fg
+h = map(lineBundle(X_0-X_2),E, matrix{{0,0,1}})
+assert(isWellDefined h)
+assert(isSurjective h)
+assert(kernel h == lineBundle(-X_1))
+assert(isLocallyFree E)
+assert(length groundSet E == 3) 
 ///
 
 

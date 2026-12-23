@@ -333,7 +333,8 @@ separatesJetsLocally = method()
 separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => (tvb,sigma) -> (
     sigmaMat := rays sigma;
     R := ring tvb;
-    uSigma := apply((toricChernCharacter tvb)#sigmaMat, c -> promote(c,R));
+    -- minus due to sign convention
+    uSigma := apply((toricChernCharacter tvb)#sigmaMat, c -> -promote(c,R));
     uSigmaSet := unique uSigma;
     uSigmaMult := apply(uSigmaSet, u -> number(uSigma, w -> u==w));
     par := parliament tvb;
@@ -346,7 +347,6 @@ separatesJetsLocally (ToricVectorBundle,Cone) := ZZ => (tvb,sigma) -> (
     -- [RJS, Thm 6.2, condition (ii+iii)]
     sigmaDual := dualCone sigma;
     -- gives u=> {e's} such that u vertex of P(e) and u+sigma^vee contains P(e)
-    --uSigmaPE := applyPairs(uSigmaAreVertices, (u,eAV) -> (u, keys selectPairs(eAV, (e,AV) -> AV and contains(convexHull u + sigmaDual, par#e) ) ));
     uSigmaPE := applyPairs(uSigmaAreVertices, (u,eAV) -> (u, keys hashTable select(pairs eAV, (e,AV) -> AV and contains(convexHull u + sigmaDual, par#e) ) ));
     uSigmaPEnumber := applyValues(uSigmaPE, Ps -> #Ps);
     -- [RJS, Thm 6.2, condition (iv)]
@@ -426,15 +426,14 @@ restrictToCurve (Matrix,HashTable) := List => (tau,torChern) -> (
     for u0 in torChern#(sigmas_0) list (
         local a;
         for u1 in torChern#(sigmas_1) do (
-            -- opposite due to different sign convention in [RJS]
-            diff := u1-u0;
+            diff := u0-u1;
             as := unique select(apply(entries(diff|normal), i -> if i_1==0 then (if not i_0==0 then infinity) else i_0/i_1), x -> instance(x,Number) or instance(x,InfiniteNumber));
             if #as == 1 then (
                 a = as_0;
                 break;
                 );
             );
-        -a
+        a
         )
     )
 

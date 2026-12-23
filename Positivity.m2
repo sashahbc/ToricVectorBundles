@@ -434,7 +434,7 @@ restrictToCurve (Matrix,HashTable) := List => (tau,torChern) -> (
                 break;
                 );
             );
-        a
+        -a
         )
     )
 

@@ -2354,8 +2354,7 @@ assert(all(foundList, i->i>=0))
 *-
 ///
 
--- trying to get Kawamata's example of a non-trivial extension of O_X(-D_0)
--- worked on this with Martin Kalck.
+-- Kawamata's example of a non-trivial extension of O_X(-D_0)
 TEST ///
 X = weightedProjectiveSpace({1,1,2})
 L0 = lineBundle(X_0)
